@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import { getJwtSecret } from '../config/jwt.js';
 
 // Protect routes
 export const protect = async (req, res, next) => {
@@ -18,7 +19,7 @@ export const protect = async (req, res, next) => {
 
   try {
     // Verify token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'super_secret_jwt_key_12345');
+    const decoded = jwt.verify(token, getJwtSecret());
 
     // Find user by ID and attach to request
     req.user = await User.findById(decoded.id);

@@ -27,19 +27,7 @@ cd Reverse-Market
 
 ### 2️⃣ Configure Environment Variables
 
-Create a `.env` file inside the `server/` directory.
-
-**Windows PowerShell:**
-```powershell
-Copy-Item server/.env.example server/.env
-```
-
-**macOS / Linux:**
-```bash
-cp server/.env.example server/.env
-```
-
-Configure the following environment variables in `server/.env`:
+Create a `.env` file inside the `server/` directory and configure the following environment variables in `server/.env`:
 
 ```env
 PORT=5000
@@ -62,7 +50,6 @@ CLOUDINARY_URL=your_cloudinary_url
 **Security Note:**
 - Never upload your `.env` file to GitHub.
 - Keep all API keys, database credentials, and secrets private.
-- Use `.env.example` with placeholder values for sharing configuration requirements.
 - Ensure `.env` is included in `.gitignore`.
 
 ---

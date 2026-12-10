@@ -1,9 +1,10 @@
 import User from '../models/User.js';
 import jwt from 'jsonwebtoken';
+import { getJwtSecret } from '../config/jwt.js';
 
 // Helper to sign JWT token
 const signToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET || 'super_secret_jwt_key_12345', {
+  return jwt.sign({ id }, getJwtSecret(), {
     expiresIn: '30d',
   });
 };
@@ -235,9 +236,7 @@ export const googleCallback = async (req, res) => {
     }
 
     // 4. Generate JWT Token
-    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET || 'super_secret_jwt_key_12345', {
-      expiresIn: '30d'
-    });
+    const token = signToken(user._id);
 
     const cookieOptions = {
       expires: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days
