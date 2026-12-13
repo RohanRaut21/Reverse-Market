@@ -28,6 +28,20 @@ export const verifyOtpHash = (submittedOtp, storedHash) => {
   return crypto.timingSafeEqual(a, b);
 };
 
+const parseSender = (rawFrom, fallbackEmail) => {
+  if (!rawFrom) {
+    return { name: 'ReverseMarket', email: fallbackEmail || '' };
+  }
+  const match = rawFrom.match(/^(?:"?([^"<]+)"?\s*)?<([^>]+)>$/);
+  if (match) {
+    return {
+      name: (match[1] || 'ReverseMarket').trim(),
+      email: match[2].trim(),
+    };
+  }
+  return { name: 'ReverseMarket', email: rawFrom.trim() };
+};
+
 const createTransporter = () => {
   const host = process.env.SMTP_HOST;
   const port = Number(process.env.SMTP_PORT || 587);
@@ -36,7 +50,7 @@ const createTransporter = () => {
 
   if (!host || !user || !pass) {
     throw new Error(
-      'Email service is not configured. Please set SMTP_HOST, SMTP_USER, and SMTP_PASS in server/.env.'
+      'Email service is not configured. Set BREVO_API_KEY / RESEND_API_KEY or SMTP_HOST, SMTP_USER, and SMTP_PASS.'
     );
   }
 
@@ -45,23 +59,17 @@ const createTransporter = () => {
     port,
     secure: port === 465,
     auth: { user, pass },
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 10000,
   });
 };
 
-/**
- * Sends a 6-digit verification OTP to the user's email address.
- */
-export const sendVerificationOtpEmail = async ({ to, name, otp }) => {
-  const transporter = createTransporter();
-  const from = process.env.EMAIL_FROM || `ReverseMarket <${process.env.SMTP_USER}>`;
+const buildOtpEmailContent = ({ name, otp }) => {
   const displayName = name || 'there';
-
-  await transporter.sendMail({
-    from,
-    to,
-    subject: `${otp} is your ReverseMarket verification code`,
-    text: `Hi ${displayName},\n\nYour ReverseMarket email verification code is: ${otp}\n\nThis code expires in 10 minutes. If you did not create an account, you can safely ignore this email.\n`,
-    html: `
+  const subject = `${otp} is your ReverseMarket verification code`;
+  const text = `Hi ${displayName},\n\nYour ReverseMarket email verification code is: ${otp}\n\nThis code expires in 10 minutes. If you did not create an account, you can safely ignore this email.\n`;
+  const html = `
       <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; background: #0b0d19; color: #ffffff; border-radius: 12px; border: 1px solid #1f243d;">
         <h2 style="margin: 0 0 12px; color: #ffffff;">Verify your email</h2>
         <p style="margin: 0 0 20px; color: #94a3b8; font-size: 14px; line-height: 1.5;">
@@ -74,6 +82,99 @@ export const sendVerificationOtpEmail = async ({ to, name, otp }) => {
           This code expires in 10 minutes. If you didn't request this, you can safely ignore this email.
         </p>
       </div>
-    `,
+    `;
+
+  return { displayName, subject, text, html };
+};
+
+const sendViaBrevoApi = async ({ to, displayName, subject, text, html }) => {
+  const sender = parseSender(process.env.EMAIL_FROM, process.env.SMTP_USER);
+  if (!sender.email) {
+    throw new Error('EMAIL_FROM must be set when using BREVO_API_KEY.');
+  }
+
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      'api-key': process.env.BREVO_API_KEY,
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify({
+      sender,
+      to: [{ email: to, name: displayName }],
+      subject,
+      htmlContent: html,
+      textContent: text,
+    }),
+    signal: AbortSignal.timeout(8000),
   });
+
+  if (!res.ok) {
+    const errBody = await res.text().catch(() => '');
+    throw new Error(`Email API request failed (${res.status}): ${errBody || res.statusText}`);
+  }
+};
+
+const sendViaResendApi = async ({ to, subject, text, html }) => {
+  const from = process.env.EMAIL_FROM || 'ReverseMarket <onboarding@resend.dev>';
+
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from,
+      to: [to],
+      subject,
+      html,
+      text,
+    }),
+    signal: AbortSignal.timeout(8000),
+  });
+
+  if (!res.ok) {
+    const errBody = await res.text().catch(() => '');
+    throw new Error(`Email API request failed (${res.status}): ${errBody || res.statusText}`);
+  }
+};
+
+/**
+ * Sends a 6-digit verification OTP to the user's email address.
+ * Prefers HTTPS email APIs (Brevo / Resend) over SMTP so cloud hosts that block ports 587/465 work reliably.
+ */
+export const sendVerificationOtpEmail = async ({ to, name, otp }) => {
+  const { displayName, subject, text, html } = buildOtpEmailContent({ name, otp });
+
+  if (process.env.BREVO_API_KEY) {
+    await sendViaBrevoApi({ to, displayName, subject, text, html });
+    return;
+  }
+
+  if (process.env.RESEND_API_KEY) {
+    await sendViaResendApi({ to, subject, text, html });
+    return;
+  }
+
+  const transporter = createTransporter();
+  const from = process.env.EMAIL_FROM || `ReverseMarket <${process.env.SMTP_USER}>`;
+
+  try {
+    await transporter.sendMail({
+      from,
+      to,
+      subject,
+      text,
+      html,
+    });
+  } catch (err) {
+    if (err.code === 'ETIMEDOUT' || err.code === 'ESOCKET' || err.code === 'ECONNREFUSED') {
+      throw new Error(
+        'SMTP connection timed out. Cloud hosts often block outbound SMTP ports (587/465); set BREVO_API_KEY or RESEND_API_KEY for HTTPS email delivery.'
+      );
+    }
+    throw err;
+  }
 };
