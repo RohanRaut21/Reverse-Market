@@ -87,16 +87,75 @@ const buildOtpEmailContent = ({ name, otp }) => {
   return { displayName, subject, text, html };
 };
 
-const sendViaBrevoApi = async ({ to, displayName, subject, text, html }) => {
-  const sender = parseSender(process.env.EMAIL_FROM, process.env.SMTP_USER);
-  if (!sender.email) {
-    throw new Error('EMAIL_FROM must be set when using BREVO_API_KEY.');
+let cachedBrevoSenders = { emails: [], fetchedAt: 0 };
+const BREVO_SENDER_CACHE_MS = 10 * 60 * 1000;
+
+const getActiveBrevoSenders = async (apiKey) => {
+  if (
+    cachedBrevoSenders.emails.length > 0 &&
+    Date.now() - cachedBrevoSenders.fetchedAt < BREVO_SENDER_CACHE_MS
+  ) {
+    return cachedBrevoSenders.emails;
   }
+
+  try {
+    const res = await fetch('https://api.brevo.com/v3/senders', {
+      headers: {
+        'api-key': apiKey,
+        Accept: 'application/json',
+      },
+      signal: AbortSignal.timeout(5000),
+    });
+
+    if (!res.ok) return [];
+    const data = await res.json();
+    const active = (data.senders || [])
+      .filter((s) => s.active && s.email)
+      .map((s) => s.email.trim().toLowerCase());
+
+    if (active.length > 0) {
+      cachedBrevoSenders = { emails: active, fetchedAt: Date.now() };
+    }
+    return active;
+  } catch {
+    return [];
+  }
+};
+
+const resolveBrevoSender = async (apiKey) => {
+  const parsed = parseSender(process.env.EMAIL_FROM?.trim(), process.env.SMTP_USER?.trim());
+  const activeSenders = await getActiveBrevoSenders(apiKey);
+  const candidateEmail = parsed.email.toLowerCase();
+
+  if (activeSenders.length > 0 && (!candidateEmail || !activeSenders.includes(candidateEmail))) {
+    console.warn(
+      `Configured EMAIL_FROM (${parsed.email || 'unset'}) is not an active Brevo sender; using verified sender ${activeSenders[0]}.`
+    );
+    return {
+      name: parsed.name || 'ReverseMarket',
+      email: activeSenders[0],
+    };
+  }
+
+  const resolvedEmail = parsed.email || activeSenders[0];
+  if (!resolvedEmail) {
+    throw new Error('No verified sender email found for Brevo. Set EMAIL_FROM to a verified Brevo sender.');
+  }
+
+  return {
+    name: parsed.name || 'ReverseMarket',
+    email: resolvedEmail,
+  };
+};
+
+const sendViaBrevoApi = async ({ to, displayName, subject, text, html }) => {
+  const apiKey = process.env.BREVO_API_KEY.trim();
+  const sender = await resolveBrevoSender(apiKey);
 
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: {
-      'api-key': process.env.BREVO_API_KEY,
+      'api-key': apiKey,
       'Content-Type': 'application/json',
       Accept: 'application/json',
     },
@@ -117,12 +176,12 @@ const sendViaBrevoApi = async ({ to, displayName, subject, text, html }) => {
 };
 
 const sendViaResendApi = async ({ to, subject, text, html }) => {
-  const from = process.env.EMAIL_FROM || 'ReverseMarket <onboarding@resend.dev>';
+  const from = process.env.EMAIL_FROM?.trim() || 'ReverseMarket <onboarding@resend.dev>';
 
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+      Authorization: `Bearer ${process.env.RESEND_API_KEY.trim()}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
@@ -148,12 +207,12 @@ const sendViaResendApi = async ({ to, subject, text, html }) => {
 export const sendVerificationOtpEmail = async ({ to, name, otp }) => {
   const { displayName, subject, text, html } = buildOtpEmailContent({ name, otp });
 
-  if (process.env.BREVO_API_KEY) {
+  if (process.env.BREVO_API_KEY?.trim()) {
     await sendViaBrevoApi({ to, displayName, subject, text, html });
     return;
   }
 
-  if (process.env.RESEND_API_KEY) {
+  if (process.env.RESEND_API_KEY?.trim()) {
     await sendViaResendApi({ to, subject, text, html });
     return;
   }
