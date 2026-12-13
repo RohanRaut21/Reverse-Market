@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
+import { isValidEmailFormat } from '../utils/emailValidator.js';
 
 const userSchema = new mongoose.Schema({
   name: {
@@ -13,10 +14,10 @@ const userSchema = new mongoose.Schema({
     unique: true,
     trim: true,
     lowercase: true,
-    match: [
-      /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/,
-      'Please add a valid email',
-    ],
+    validate: {
+      validator: isValidEmailFormat,
+      message: 'Please add a valid email',
+    },
   },
   password: {
     type: String,
@@ -50,6 +51,27 @@ const userSchema = new mongoose.Schema({
     type: String,
     default: '',
   },
+  isEmailVerified: {
+    type: Boolean,
+    default: false,
+  },
+  emailOtpHash: {
+    type: String,
+    select: false,
+  },
+  emailOtpExpires: {
+    type: Date,
+    select: false,
+  },
+  emailOtpAttempts: {
+    type: Number,
+    default: 0,
+    select: false,
+  },
+  emailOtpLastSentAt: {
+    type: Date,
+    select: false,
+  },
   joinedAt: {
     type: Date,
     default: Date.now,
@@ -61,7 +83,7 @@ const userSchema = new mongoose.Schema({
 // Encrypt password using bcrypt
 userSchema.pre('save', async function (next) {
   if (!this.isModified('password')) {
-    next();
+    return next();
   }
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);

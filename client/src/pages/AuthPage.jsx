@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import {
   Lock,
@@ -16,8 +16,31 @@ import {
   Globe,
 } from "lucide-react";
 
+const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/;
+
+const COMMON_DOMAIN_TYPOS = {
+  "gmial.com": "gmail.com",
+  "gmai.com": "gmail.com",
+  "gamil.com": "gmail.com",
+  "gnail.com": "gmail.com",
+  "yaho.com": "yahoo.com",
+  "yahooo.com": "yahoo.com",
+  "hotmal.com": "hotmail.com",
+  "outlok.com": "outlook.com",
+};
+
+const getEmailSuggestion = (rawEmail) => {
+  const trimmed = rawEmail.trim();
+  const atIndex = trimmed.indexOf("@");
+  if (atIndex === -1) return "";
+  const local = trimmed.slice(0, atIndex);
+  const domain = trimmed.slice(atIndex + 1).toLowerCase();
+  const correctedDomain = COMMON_DOMAIN_TYPOS[domain];
+  return local && correctedDomain ? `${local}@${correctedDomain}` : "";
+};
+
 const AuthPage = ({ onBackToLanding }) => {
-  const { login, register } = useAuth();
+  const { login, register, verifyEmailOtp, resendVerificationOtp } = useAuth();
   const [isLogin, setIsLogin] = useState(false); // Default to Sign Up as shown in the screenshot
 
   // Login fields
@@ -32,18 +55,39 @@ const AuthPage = ({ onBackToLanding }) => {
   const [regPhone, setRegPhone] = useState("");
   const [regBusiness, setRegBusiness] = useState("");
 
+  // OTP verification state
+  const [pendingVerificationEmail, setPendingVerificationEmail] = useState("");
+  const [otpCode, setOtpCode] = useState("");
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [infoMessage, setInfoMessage] = useState("");
+
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setTimeout(() => setResendCooldown((prev) => prev - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
+
   const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
+    setInfoMessage("");
     setLoading(true);
 
-    const res = await login(email, password);
+    const normalizedEmail = email.trim().toLowerCase();
+    const res = await login(normalizedEmail, password);
     setLoading(false);
     if (!res.success) {
+      if (res.requiresVerification) {
+        setPendingVerificationEmail(res.email || normalizedEmail);
+        setOtpCode("");
+        setResendCooldown(60);
+        setInfoMessage(res.error || "Enter the 6-digit code sent to your email.");
+        return;
+      }
       setError(res.error);
     }
   };
@@ -51,6 +95,13 @@ const AuthPage = ({ onBackToLanding }) => {
   const handleRegister = async (e) => {
     e.preventDefault();
     setError("");
+    setInfoMessage("");
+
+    const normalizedEmail = regEmail.trim().toLowerCase();
+    if (!EMAIL_REGEX.test(normalizedEmail)) {
+      setError("Please enter a valid email address (e.g. name@example.com).");
+      return;
+    }
 
     if (regPassword.length < 8) {
       setError("Password must be at least 8 characters.");
@@ -60,8 +111,8 @@ const AuthPage = ({ onBackToLanding }) => {
     setLoading(true);
 
     const userData = {
-      name: regName,
-      email: regEmail,
+      name: regName.trim(),
+      email: normalizedEmail,
       password: regPassword,
       role: regRole,
       phone: regPhone,
@@ -71,6 +122,52 @@ const AuthPage = ({ onBackToLanding }) => {
     const res = await register(userData);
     setLoading(false);
     if (!res.success) {
+      setError(res.error);
+      return;
+    }
+
+    if (res.requiresVerification) {
+      setPendingVerificationEmail(res.email || normalizedEmail);
+      setOtpCode("");
+      setResendCooldown(60);
+      setInfoMessage(res.message || "Verification code sent to your email.");
+    }
+  };
+
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    setError("");
+    setInfoMessage("");
+
+    const cleanOtp = otpCode.trim();
+    if (!/^\d{6}$/.test(cleanOtp)) {
+      setError("Please enter the 6-digit verification code.");
+      return;
+    }
+
+    setLoading(true);
+    const res = await verifyEmailOtp(pendingVerificationEmail, cleanOtp);
+    setLoading(false);
+    if (!res.success) {
+      setError(res.error);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    if (resendCooldown > 0 || loading) return;
+    setError("");
+    setInfoMessage("");
+    setLoading(true);
+
+    const res = await resendVerificationOtp(pendingVerificationEmail);
+    setLoading(false);
+    if (res.success) {
+      setResendCooldown(60);
+      setInfoMessage(res.message || "A new verification code has been sent.");
+    } else {
+      if (res.retryAfterSeconds) {
+        setResendCooldown(res.retryAfterSeconds);
+      }
       setError(res.error);
     }
   };
@@ -95,6 +192,11 @@ const AuthPage = ({ onBackToLanding }) => {
   const hasMinLength = regPassword.length >= 8;
   const hasNumber = /\d/.test(regPassword);
   const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(regPassword);
+
+  // Live email checks (Sign Up)
+  const trimmedRegEmail = regEmail.trim();
+  const isRegEmailValid = EMAIL_REGEX.test(trimmedRegEmail);
+  const emailSuggestion = !isLogin && trimmedRegEmail ? getEmailSuggestion(trimmedRegEmail) : "";
 
   return (
     <div className="min-h-screen bg-darkBg text-white grid grid-cols-1 lg:grid-cols-12 font-sans antialiased overflow-x-hidden">
@@ -251,6 +353,88 @@ const AuthPage = ({ onBackToLanding }) => {
 
         {/* AUTH CARD */}
         <div className="w-full max-w-lg bg-[#121426] border border-darkBg-border/80 rounded-3xl p-8 shadow-2xl relative flex flex-col">
+          {pendingVerificationEmail ? (
+            <div className="space-y-6">
+              <div className="space-y-2">
+                <div className="w-11 h-11 rounded-2xl bg-brand/10 border border-brand/20 flex items-center justify-center">
+                  <Mail className="w-5 h-5 text-brand" />
+                </div>
+                <h2 className="text-xl font-bold text-white tracking-tight">
+                  Verify your email
+                </h2>
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  We sent a 6-digit verification code to{" "}
+                  <span className="text-white font-semibold">{pendingVerificationEmail}</span>.
+                  Enter it below to activate your account.
+                </p>
+              </div>
+
+              {infoMessage && (
+                <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl flex items-center gap-3 text-emerald-400 text-xs">
+                  <CheckCircle className="w-4 h-4 flex-shrink-0" />
+                  <span>{infoMessage}</span>
+                </div>
+              )}
+
+              {error && (
+                <div className="p-3.5 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-center gap-3 text-red-400 text-xs">
+                  <ShieldAlert className="w-5 h-5 flex-shrink-0" />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleVerifyOtp} className="space-y-4">
+                <div>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    required
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                    placeholder="Enter 6-digit code"
+                    className="w-full px-4 py-3.5 bg-darkBg border border-darkBg-border/80 focus:border-brand rounded-2xl text-center text-lg font-extrabold tracking-[0.45em] text-white focus:outline-none placeholder-slate-500 placeholder:tracking-normal placeholder:text-xs placeholder:font-medium transition-colors"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading || otpCode.length !== 6}
+                  className="w-full py-3.5 bg-brand hover:bg-brand-hover disabled:opacity-50 text-white text-xs font-bold rounded-2xl shadow-lg shadow-brand/20 transition-all flex justify-center items-center gap-2"
+                >
+                  <span>{loading ? "Verifying..." : "Verify & Continue"}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </form>
+
+              <div className="flex items-center justify-between pt-2 text-xs">
+                <button
+                  type="button"
+                  onClick={handleResendOtp}
+                  disabled={resendCooldown > 0 || loading}
+                  className="text-brand hover:underline font-semibold disabled:text-slate-500 disabled:no-underline"
+                >
+                  {resendCooldown > 0
+                    ? `Resend code in ${resendCooldown}s`
+                    : "Resend verification code"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPendingVerificationEmail("");
+                    setOtpCode("");
+                    setError("");
+                    setInfoMessage("");
+                  }}
+                  className="text-slate-400 hover:text-white font-semibold"
+                >
+                  Change email
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
           {/* Card Top: Tabs & Globe Dropdown */}
           <div className="flex justify-between items-center mb-8 border-b border-darkBg-border/40 pb-3">
             {/* Tab Selectors */}
@@ -379,20 +563,44 @@ const AuthPage = ({ onBackToLanding }) => {
             )}
 
             {/* Email Address (Both) */}
-            <div className="relative">
-              <Mail className="w-4 h-4 text-slate-500 absolute left-4.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="email"
-                required
-                value={isLogin ? email : regEmail}
-                onChange={(e) =>
-                  isLogin
-                    ? setEmail(e.target.value)
-                    : setRegEmail(e.target.value)
-                }
-                placeholder="Email Address"
-                className="w-full pl-11 pr-4 py-3 bg-darkBg border border-darkBg-border/80 focus:border-brand rounded-2xl text-xs text-white focus:outline-none placeholder-slate-500 transition-colors"
-              />
+            <div className="space-y-1.5">
+              <div className="relative">
+                <Mail className="w-4 h-4 text-slate-500 absolute left-4.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="email"
+                  required
+                  value={isLogin ? email : regEmail}
+                  onChange={(e) =>
+                    isLogin
+                      ? setEmail(e.target.value)
+                      : setRegEmail(e.target.value)
+                  }
+                  placeholder="Email Address"
+                  className={`w-full pl-11 pr-4 py-3 bg-darkBg border rounded-2xl text-xs text-white focus:outline-none placeholder-slate-500 transition-colors ${
+                    !isLogin && trimmedRegEmail && !isRegEmailValid
+                      ? "border-red-500/60 focus:border-red-400"
+                      : "border-darkBg-border/80 focus:border-brand"
+                  }`}
+                />
+              </div>
+              {!isLogin && trimmedRegEmail && !isRegEmailValid && (
+                <p className="text-[10px] text-red-400 pl-2 font-medium">
+                  Enter a valid email address with a domain (e.g. name@example.com).
+                </p>
+              )}
+              {emailSuggestion && (
+                <p className="text-[10px] text-amber-400 pl-2 font-medium">
+                  Did you mean{" "}
+                  <button
+                    type="button"
+                    onClick={() => setRegEmail(emailSuggestion)}
+                    className="underline font-bold hover:text-amber-300"
+                  >
+                    {emailSuggestion}
+                  </button>
+                  ?
+                </p>
+              )}
             </div>
 
             {/* Mobile Number (SignUp Only) */}
@@ -588,13 +796,15 @@ const AuthPage = ({ onBackToLanding }) => {
               </strong>
               <span>We're here to help</span>
             </div>
-            <div>
-              <strong className="text-slate-400 block font-bold mb-0.5">
-                Quick & Easy
-              </strong>
-              <span>Get started in minutes</span>
+              <div>
+                <strong className="text-slate-400 block font-bold mb-0.5">
+                  Quick & Easy
+                </strong>
+                <span>Get started in minutes</span>
+              </div>
             </div>
-          </div>
+            </>
+          )}
         </div>
 
         {/* Back Link */}

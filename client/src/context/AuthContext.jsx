@@ -42,7 +42,12 @@ export const AuthProvider = ({ children }) => {
         setActiveRole(data.role || data.user.role);
         return { success: true };
       } else {
-        return { success: false, error: data.message };
+        return {
+          success: false,
+          requiresVerification: Boolean(data.requiresVerification),
+          email: data.email,
+          error: data.message,
+        };
       }
     } catch (err) {
       return { success: false, error: 'Server error. Please try again.' };
@@ -59,12 +64,62 @@ export const AuthProvider = ({ children }) => {
       const data = await res.json();
       
       if (data.success) {
+        if (data.requiresVerification) {
+          return {
+            success: true,
+            requiresVerification: true,
+            email: data.email,
+            message: data.message,
+          };
+        }
         setUser(data.user);
         setActiveRole(data.user.role);
         return { success: true };
       } else {
         return { success: false, error: data.message };
       }
+    } catch (err) {
+      return { success: false, error: 'Server error. Please try again.' };
+    }
+  };
+
+  const verifyEmailOtp = async (email, otp) => {
+    try {
+      const res = await fetch('/api/auth/verify-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, otp }),
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        setUser(data.user);
+        setActiveRole(data.user.role);
+        return { success: true };
+      }
+      return { success: false, error: data.message };
+    } catch (err) {
+      return { success: false, error: 'Server error. Please try again.' };
+    }
+  };
+
+  const resendVerificationOtp = async (email) => {
+    try {
+      const res = await fetch('/api/auth/resend-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        return { success: true, message: data.message };
+      }
+      return {
+        success: false,
+        retryAfterSeconds: data.retryAfterSeconds,
+        error: data.message,
+      };
     } catch (err) {
       return { success: false, error: 'Server error. Please try again.' };
     }
@@ -107,7 +162,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, activeRole, login, register, logout, toggleActiveRole, setUser }}>
+    <AuthContext.Provider value={{ user, loading, activeRole, login, register, verifyEmailOtp, resendVerificationOtp, logout, toggleActiveRole, setUser }}>
       {children}
     </AuthContext.Provider>
   );

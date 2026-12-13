@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import heroImage from '../assets/buyer_hero_card.png';
+import RevealOnScroll from '../components/RevealOnScroll';
 import { 
   ArrowRight, 
   Search, 
@@ -25,12 +26,22 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
   const [amazonProducts, setAmazonProducts] = useState([]);
   const [toastMessage, setToastMessage] = useState('');
   const [activeSection, setActiveSection] = useState('home');
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [scrollY, setScrollY] = useState(0);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const sections = ['home', 'find-deals', 'features', 'stats', 'about'];
-      const scrollPosition = window.scrollY + 120; // Offset for sticky navbar height
+    let ticking = false;
+    const sections = ['home', 'find-deals', 'features', 'about'];
 
+    const updateOnScroll = () => {
+      const currentY = window.scrollY;
+      setScrollY(currentY);
+
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? Math.min(100, Math.max(0, (currentY / docHeight) * 100)) : 0;
+      setScrollProgress(progress);
+
+      const scrollPosition = currentY + 120; // Offset for sticky navbar height
       for (const section of sections) {
         const el = document.getElementById(section);
         if (el) {
@@ -42,10 +53,18 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
           }
         }
       }
+      ticking = false;
     };
 
-    window.addEventListener('scroll', handleScroll);
-    handleScroll(); // Trigger once on mount
+    const handleScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateOnScroll);
+        ticking = true;
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    updateOnScroll(); // Trigger once on mount
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -145,17 +164,16 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
     }
   ];
 
-  const stats = [
-    { count: '25,000+', label: 'Happy Buyers' },
-    { count: '15,000+', label: 'Verified Sellers' },
-    { count: '50,000+', label: 'Requests Posted' },
-    { count: '1,00,000+', label: 'Offers Received' }
-  ];
-
   return (
     <div className="min-h-screen bg-darkBg text-white overflow-x-hidden font-sans">
       {/* Header / Navbar */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-[#0b0d19]/90 backdrop-blur-md border-b border-darkBg-border/40">
+      <nav
+        className={`fixed top-0 left-0 right-0 z-50 backdrop-blur-md border-b transition-all duration-300 ${
+          scrollY > 20
+            ? 'bg-[#0b0d19]/95 border-darkBg-border/80 shadow-xl shadow-black/30'
+            : 'bg-[#0b0d19]/80 border-darkBg-border/40'
+        }`}
+      >
         <div className="h-20 max-w-7xl mx-auto px-6 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center font-bold text-white text-lg">
@@ -171,7 +189,6 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
               { id: 'home', label: 'Home' },
               { id: 'find-deals', label: 'Find Deals' },
               { id: 'features', label: 'How It Works' },
-              { id: 'stats', label: 'Stats' },
               { id: 'about', label: 'About Us' }
             ].map((item) => {
               const isActive = activeSection === item.id;
@@ -234,18 +251,28 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
             )}
           </div>
         </div>
+        {/* Scroll progress bar */}
+        <div className="h-[2px] w-full bg-transparent overflow-hidden">
+          <div
+            className="h-full bg-gradient-to-r from-brand via-purple-400 to-brand-blue transition-[width] duration-75 ease-out"
+            style={{ width: `${scrollProgress}%` }}
+          />
+        </div>
       </nav>
 
       {/* Hero Section */}
       <header id="home" className="max-w-7xl mx-auto px-6 pt-32 pb-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center scroll-mt-24">
         {/* Left Column Hero Copy */}
         <div className="lg:col-span-6 space-y-6">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand/10 border border-brand/20 text-xs font-bold text-brand">
+          <div className="animate-hero-enter inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand/10 border border-brand/20 text-xs font-bold text-brand">
             <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse"></span>
             Buyer Driven. Sellers Compete. You Win.
           </div>
           
-          <h1 className="text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.15]">
+          <h1
+            className="animate-hero-enter text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.15]"
+            style={{ animationDelay: '90ms' }}
+          >
             You Request.<br />
             <span className="bg-gradient-to-r from-brand via-purple-400 to-brand-blue bg-clip-text text-transparent">
               Sellers Compete.
@@ -253,11 +280,17 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
             You Win.
           </h1>
           
-          <p className="text-slate-400 text-base lg:text-lg max-w-lg leading-relaxed">
+          <p
+            className="animate-hero-enter text-slate-400 text-base lg:text-lg max-w-lg leading-relaxed"
+            style={{ animationDelay: '180ms' }}
+          >
             Post what you need, receive competitive offers from verified sellers, compare and choose the best.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center gap-4 pt-4">
+          <div
+            className="animate-hero-enter flex flex-col sm:flex-row items-center gap-4 pt-4"
+            style={{ animationDelay: '260ms' }}
+          >
             <button 
               onClick={user ? () => onGoToDashboard('Buyer') : onLoginClick}
               className="w-full sm:w-auto px-6 py-4 bg-brand hover:bg-brand-hover rounded-2xl font-bold flex items-center justify-between sm:justify-center gap-8 shadow-lg shadow-brand/20 transition-all group"
@@ -286,7 +319,10 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
           </div>
 
           {/* Micro badges */}
-          <div className="flex flex-wrap gap-x-6 gap-y-2 pt-6 text-xs text-slate-400 font-semibold">
+          <div
+            className="animate-hero-enter flex flex-wrap gap-x-6 gap-y-2 pt-6 text-xs text-slate-400 font-semibold"
+            style={{ animationDelay: '340ms' }}
+          >
             <span className="flex items-center gap-1.5"><CheckCircle className="w-4 h-4 text-brand-blue" /> 100% Free to Post</span>
             <span className="flex items-center gap-1.5"><ShieldCheck className="w-4 h-4 text-brand-blue" /> Verified Sellers</span>
             <span className="flex items-center gap-1.5"><Lock className="w-4 h-4 text-brand-blue" /> Secure & Safe</span>
@@ -294,12 +330,21 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
         </div>
 
         {/* Right Column Bidding Status Illustration & Floating UI Cards */}
-        <div className="lg:col-span-6 flex justify-center items-center relative h-[450px] mt-8 lg:mt-0">
+        <div
+          className="animate-hero-enter lg:col-span-6 flex justify-center items-center relative h-[450px] mt-8 lg:mt-0"
+          style={{ animationDelay: '160ms' }}
+        >
           {/* Background lights */}
-          <div className="absolute w-[300px] h-[300px] bg-brand/10 rounded-full blur-3xl -z-10"></div>
+          <div
+            className="absolute w-[300px] h-[300px] bg-brand/10 rounded-full blur-3xl -z-10 transition-transform duration-150 ease-out"
+            style={{ transform: `translate3d(0, ${Math.min(scrollY * 0.08, 40)}px, 0)` }}
+          ></div>
           
           {/* Main Illustration Card */}
-          <div className="relative w-full max-w-[440px] aspect-[4/3] rounded-3xl overflow-hidden border border-brand/20 bg-darkBg-card shadow-2xl shadow-brand/5 p-1 transition-all hover:border-brand/40 duration-500 group">
+          <div
+            className="relative w-full max-w-[440px] aspect-[4/3] rounded-3xl overflow-hidden border border-brand/20 bg-darkBg-card shadow-2xl shadow-brand/5 p-1 transition-all hover:border-brand/40 duration-500 group"
+            style={{ transform: `translate3d(0, ${Math.min(scrollY * 0.04, 24)}px, 0)` }}
+          >
             <img 
               src={heroImage} 
               alt="ReverseMarket illustration" 
@@ -309,32 +354,47 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
           </div>
 
           {/* Floating Card 1: Best Offer */}
-          <div className="absolute -top-6 -left-8 bg-[#121426]/95 backdrop-blur-md p-3.5 rounded-2xl border border-brand/35 shadow-2xl flex flex-col w-44 transition-all hover:scale-105 hover:-translate-y-1 duration-300">
-            <span className="text-[10px] text-yellow-400 font-bold flex items-center gap-1">🏆 Best Offer</span>
-            <span className="text-sm font-bold text-white mt-1">₹10,800</span>
-            <div className="flex items-center justify-between mt-1.5 border-t border-darkBg-border/40 pt-1.5">
-              <span className="text-[10px] text-slate-400 font-medium">Shree Traders</span>
-              <span className="text-[9px] bg-emerald-500/10 text-emerald-400 px-1 rounded font-bold">★ 4.9</span>
+          <div
+            className="absolute -top-6 -left-8 transition-transform duration-150 ease-out"
+            style={{ transform: `translate3d(0, ${-Math.min(scrollY * 0.08, 36)}px, 0)` }}
+          >
+            <div className="animate-float-slow bg-[#121426]/95 backdrop-blur-md p-3.5 rounded-2xl border border-brand/35 shadow-2xl flex flex-col w-44 transition-all hover:scale-105 hover:-translate-y-1 duration-300">
+              <span className="text-[10px] text-yellow-400 font-bold flex items-center gap-1">🏆 Best Offer</span>
+              <span className="text-sm font-bold text-white mt-1">₹10,800</span>
+              <div className="flex items-center justify-between mt-1.5 border-t border-darkBg-border/40 pt-1.5">
+                <span className="text-[10px] text-slate-400 font-medium">Shree Traders</span>
+                <span className="text-[9px] bg-emerald-500/10 text-emerald-400 px-1 rounded font-bold">★ 4.9</span>
+              </div>
             </div>
           </div>
 
           {/* Floating Card 2: Active Request */}
-          <div className="absolute -bottom-6 -right-6 bg-[#121426]/95 backdrop-blur-md p-3.5 rounded-2xl border border-darkBg-border shadow-2xl flex flex-col w-48 transition-all hover:scale-105 hover:translate-y-1 duration-300">
-            <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Active Request</span>
-            <span className="text-xs font-bold text-white mt-0.5">Wireless Headphones</span>
-            <div className="flex justify-between items-center text-[10px] text-slate-400 mt-2 border-t border-darkBg-border/40 pt-1.5">
-              <span>Budget: <strong className="text-white font-medium">₹10k</strong></span>
-              <span className="text-brand font-bold bg-brand/10 px-1.5 py-0.5 rounded text-[8px]">Active</span>
+          <div
+            className="absolute -bottom-6 -right-6 transition-transform duration-150 ease-out"
+            style={{ transform: `translate3d(0, ${Math.min(scrollY * 0.09, 40)}px, 0)` }}
+          >
+            <div className="animate-float-medium bg-[#121426]/95 backdrop-blur-md p-3.5 rounded-2xl border border-darkBg-border shadow-2xl flex flex-col w-48 transition-all hover:scale-105 hover:translate-y-1 duration-300">
+              <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Active Request</span>
+              <span className="text-xs font-bold text-white mt-0.5">Wireless Headphones</span>
+              <div className="flex justify-between items-center text-[10px] text-slate-400 mt-2 border-t border-darkBg-border/40 pt-1.5">
+                <span>Budget: <strong className="text-white font-medium">₹10k</strong></span>
+                <span className="text-brand font-bold bg-brand/10 px-1.5 py-0.5 rounded text-[8px]">Active</span>
+              </div>
             </div>
           </div>
 
           {/* Floating Card 3: Offer Received */}
-          <div className="absolute top-1/4 -right-12 bg-[#121426]/95 backdrop-blur-md p-3.5 rounded-2xl border border-darkBg-border shadow-2xl flex flex-col w-40 transition-all hover:scale-105 duration-300">
-            <span className="text-[10px] text-slate-400 font-semibold">Offer Received</span>
-            <span className="text-sm font-bold text-white mt-0.5">₹9,450</span>
-            <div className="flex items-center justify-between mt-1.5 border-t border-darkBg-border/40 pt-1.5">
-              <span className="text-[10px] text-slate-300">Global Supplies</span>
-              <span className="text-[9px] bg-brand text-white px-1.5 py-0.5 rounded font-bold">★ 4.6</span>
+          <div
+            className="absolute top-1/4 -right-12 transition-transform duration-150 ease-out"
+            style={{ transform: `translate3d(0, ${-Math.min(scrollY * 0.05, 24)}px, 0)` }}
+          >
+            <div className="animate-float-delayed bg-[#121426]/95 backdrop-blur-md p-3.5 rounded-2xl border border-darkBg-border shadow-2xl flex flex-col w-40 transition-all hover:scale-105 duration-300">
+              <span className="text-[10px] text-slate-400 font-semibold">Offer Received</span>
+              <span className="text-sm font-bold text-white mt-0.5">₹9,450</span>
+              <div className="flex items-center justify-between mt-1.5 border-t border-darkBg-border/40 pt-1.5">
+                <span className="text-[10px] text-slate-300">Global Supplies</span>
+                <span className="text-[9px] bg-brand text-white px-1.5 py-0.5 rounded font-bold">★ 4.6</span>
+              </div>
             </div>
           </div>
         </div>
@@ -342,7 +402,8 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
 
       {/* Search and Categories Bar */}
       <section id="find-deals" className="max-w-7xl mx-auto px-6 pb-24 scroll-mt-24">
-        <div className="bg-[#121426] border border-darkBg-border rounded-3xl p-8 shadow-xl space-y-6">
+        <RevealOnScroll variant="scale-in">
+          <div className="bg-[#121426] border border-darkBg-border rounded-3xl p-8 shadow-xl space-y-6">
           <h3 className="text-lg font-bold text-white">Find What You Need</h3>
           
           {/* Main Search Panel */}
@@ -378,7 +439,7 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
                 <button 
                   key={idx}
                   onClick={() => handleCategoryClick(cat.name)}
-                  className="flex items-center gap-2.5 px-5 py-3 bg-[#0b0d19] hover:bg-darkBg-hover border border-darkBg-border rounded-2xl text-xs font-semibold text-slate-300 hover:text-white transition-all"
+                  className="flex items-center gap-2.5 px-5 py-3 bg-[#0b0d19] hover:bg-darkBg-hover border border-darkBg-border hover:border-brand/40 rounded-2xl text-xs font-semibold text-slate-300 hover:text-white hover:-translate-y-0.5 transition-all"
                 >
                   <Icon className="w-4 h-4 text-brand" />
                   <span>{cat.name}</span>
@@ -500,55 +561,44 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
               </div>
             </div>
           )}
-        </div>
+          </div>
+        </RevealOnScroll>
       </section>
 
       {/* Why Choose ReverseMarket */}
       <section id="features" className="bg-[#121426]/50 border-y border-darkBg-border py-20 px-6 scroll-mt-24">
         <div className="max-w-7xl mx-auto space-y-16">
-          <h2 className="text-3xl lg:text-4xl font-extrabold text-center tracking-tight">
-            Why Choose Reverse Market?
-          </h2>
+          <RevealOnScroll variant="fade-up">
+            <h2 className="text-3xl lg:text-4xl font-extrabold text-center tracking-tight">
+              Why Choose Reverse Market?
+            </h2>
+          </RevealOnScroll>
 
           <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
             {features.map((feat, idx) => {
               const Icon = feat.icon;
               return (
-                <div key={idx} className="bg-[#121426] border border-darkBg-border p-6 rounded-2xl space-y-4 hover:border-brand/30 transition-all">
-                  <div className="w-10 h-10 rounded-xl bg-brand/10 border border-brand/20 flex items-center justify-center">
-                    <Icon className="w-5 h-5 text-brand" />
+                <RevealOnScroll key={idx} variant="fade-up" delay={idx * 90} className="h-full">
+                  <div className="h-full bg-[#121426] border border-darkBg-border p-6 rounded-2xl space-y-4 hover:border-brand/40 hover:-translate-y-1.5 hover:shadow-lg hover:shadow-brand/10 transition-all duration-300">
+                    <div className="w-10 h-10 rounded-xl bg-brand/10 border border-brand/20 flex items-center justify-center">
+                      <Icon className="w-5 h-5 text-brand" />
+                    </div>
+                    <h4 className="text-sm font-bold text-white">{feat.title}</h4>
+                    <p className="text-xs text-slate-400 leading-relaxed">{feat.desc}</p>
                   </div>
-                  <h4 className="text-sm font-bold text-white">{feat.title}</h4>
-                  <p className="text-xs text-slate-400 leading-relaxed">{feat.desc}</p>
-                </div>
+                </RevealOnScroll>
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section id="stats" className="max-w-7xl mx-auto px-6 py-20 scroll-mt-24">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-          {stats.map((stat, idx) => (
-            <div key={idx} className="text-center space-y-2 bg-[#121426]/40 p-8 rounded-2xl border border-darkBg-border/40">
-              <div className="text-4xl font-extrabold bg-gradient-to-r from-brand to-brand-blue bg-clip-text text-transparent">
-                {stat.count}
-              </div>
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                {stat.label}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* About Us Section */}
-      <section id="about" className="max-w-7xl mx-auto px-6 py-24 border-t border-darkBg-border/40 scroll-mt-24">
+      <section id="about" className="max-w-7xl mx-auto px-6 py-24 scroll-mt-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           {/* Left: About Text */}
-          <div className="lg:col-span-7 space-y-6">
-            <span className="text-[10px] bg-brand/10 text-brand border border-brand/20 px-3 py-1 rounded-full font-bold uppercase tracking-wider">
+          <RevealOnScroll variant="fade-right" className="lg:col-span-7 space-y-6">
+            <span className="text-[10px] bg-brand/10 text-brand border border-brand/20 px-3 py-1 rounded-full font-bold uppercase tracking-wider inline-block">
               About ReverseMarket
             </span>
             <h2 className="text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-tight">
@@ -560,7 +610,7 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
             <p className="text-slate-400 text-sm leading-relaxed">
               Our platform ensures absolute transparency, competitive pricing, and secure escrow protections so that every transaction is reliable, safe, and mutually beneficial.
             </p>
-          </div>
+          </RevealOnScroll>
 
           {/* Right: Key Pillars / Values */}
           <div className="lg:col-span-5 space-y-4">
@@ -569,17 +619,19 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
               { title: 'Our Mission', desc: 'To lower procurement costs for buyers while creating direct sales channels for sellers.' },
               { title: 'Core Values', desc: 'Transparency, security, seller verification, and buyer-first empowerment.' }
             ].map((pillar, idx) => (
-              <div key={idx} className="bg-[#121426] border border-darkBg-border p-5 rounded-2xl space-y-1.5 hover:border-brand/30 transition-all duration-300">
-                <h4 className="text-xs font-bold text-white uppercase tracking-wider">{pillar.title}</h4>
-                <p className="text-xs text-slate-400 leading-relaxed">{pillar.desc}</p>
-              </div>
+              <RevealOnScroll key={idx} variant="fade-left" delay={idx * 110}>
+                <div className="bg-[#121426] border border-darkBg-border p-5 rounded-2xl space-y-1.5 hover:border-brand/40 hover:-translate-x-1 transition-all duration-300">
+                  <h4 className="text-xs font-bold text-white uppercase tracking-wider">{pillar.title}</h4>
+                  <p className="text-xs text-slate-400 leading-relaxed">{pillar.desc}</p>
+                </div>
+              </RevealOnScroll>
             ))}
           </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-darkBg-border/40 py-8 bg-[#0b0d19] text-center text-xs text-slate-500">
+      <RevealOnScroll as="footer" variant="fade-up" className="border-t border-darkBg-border/40 py-8 bg-[#0b0d19] text-center text-xs text-slate-500">
         <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-1.5">
             <span className="font-bold text-white">ReverseMarket</span>
@@ -591,7 +643,7 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
             <a href="#" className="hover:text-white">Support Help</a>
           </div>
         </div>
-      </footer>
+      </RevealOnScroll>
 
       {/* Toast Notification */}
       {toastMessage && (
