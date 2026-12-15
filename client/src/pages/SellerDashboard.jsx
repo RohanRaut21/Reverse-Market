@@ -40,6 +40,7 @@ const SellerDashboard = ({
     withdrawn: 0,
     accepted: 0,
   });
+  const [myBidsByRequest, setMyBidsByRequest] = useState({});
 
   useEffect(() => {
     fetchAvailableRequests();
@@ -62,7 +63,12 @@ const SellerDashboard = ({
         let outbidCount = 0;
         let withdrawnCount = 0;
 
+        const bidMap = {};
         myBids.forEach(bid => {
+          const reqId = bid.request?._id || bid.request;
+          if (reqId) {
+            bidMap[reqId] = bid;
+          }
           if (bid.status === 'Pending' || bid.status === 'Shortlisted') {
             inProgressBids++;
           }
@@ -92,6 +98,8 @@ const SellerDashboard = ({
           totalContractValue,
           shortlistedCount
         });
+
+        setMyBidsByRequest(bidMap);
 
         setBidsSummary({
           all: totalBids,
@@ -344,12 +352,44 @@ const SellerDashboard = ({
 
                     {/* Action buttons */}
                     <div className="flex flex-col gap-1.5">
-                      <button
-                        onClick={() => onPlaceBidClick(req)}
-                        className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-xs font-bold rounded-xl transition-all shadow-md shadow-brand/10"
-                      >
-                        Place Bid
-                      </button>
+                      {(() => {
+                        const existingBid = myBidsByRequest[req._id];
+                        if (existingBid?.status === "Withdrawn") {
+                          return (
+                            <button
+                              onClick={() => onPlaceBidClick(req, existingBid)}
+                              className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-xs font-bold rounded-xl transition-all shadow-md shadow-brand/10"
+                            >
+                              Place Bid Again
+                            </button>
+                          );
+                        }
+                        if (existingBid?.status === "Pending") {
+                          return (
+                            <button
+                              onClick={() => onPlaceBidClick(req, existingBid)}
+                              className="px-4 py-2 bg-darkBg hover:bg-darkBg-hover border border-brand/40 text-brand text-xs font-bold rounded-xl transition-all"
+                            >
+                              Edit Bid
+                            </button>
+                          );
+                        }
+                        if (existingBid) {
+                          return (
+                            <span className="px-4 py-2 bg-darkBg border border-darkBg-border text-slate-400 text-xs font-bold rounded-xl text-center">
+                              {existingBid.status}
+                            </span>
+                          );
+                        }
+                        return (
+                          <button
+                            onClick={() => onPlaceBidClick(req, null)}
+                            className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-xs font-bold rounded-xl transition-all shadow-md shadow-brand/10"
+                          >
+                            Place Bid
+                          </button>
+                        );
+                      })()}
                       <button
                         onClick={() => onViewRequestClick(req)}
                         className="px-4 py-1 text-slate-400 hover:text-white text-xs font-semibold hover:underline"

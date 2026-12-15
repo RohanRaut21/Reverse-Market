@@ -1,7 +1,32 @@
 import Bid from '../models/Bid.js';
 import Request from '../models/Request.js';
 
-// @desc    Place a bid on a request
+// Compute QARM quality match score from mandatory and preferred specs
+const computeQualityScore = (request, specsCompliance, preferredOffered) => {
+  const totalMandatory = request.mandatorySpecs?.length || 0;
+  const totalPreferred = request.preferredSpecs?.length || 0;
+
+  const validSpecsCompliance = Array.isArray(specsCompliance) ? specsCompliance : [];
+  const validPreferredOffered = Array.isArray(preferredOffered) ? preferredOffered : [];
+
+  const satisfiedMandatoryCount = validSpecsCompliance.filter((c) => c.satisfied).length;
+  const includedPreferredCount = validPreferredOffered.filter((p) => p.included).length;
+
+  let qualityScore = 100;
+  if (totalMandatory > 0 && totalPreferred > 0) {
+    const mandScore = (satisfiedMandatoryCount / totalMandatory) * 70;
+    const prefScore = (includedPreferredCount / totalPreferred) * 30;
+    qualityScore = Math.round(mandScore + prefScore);
+  } else if (totalMandatory > 0) {
+    qualityScore = Math.round((satisfiedMandatoryCount / totalMandatory) * 100);
+  } else if (totalPreferred > 0) {
+    qualityScore = Math.round((includedPreferredCount / totalPreferred) * 100);
+  }
+
+  return { validSpecsCompliance, validPreferredOffered, qualityScore };
+};
+
+// @desc    Place a bid on a request (or re-place a previously withdrawn bid)
 // @route   POST /api/bids
 // @access  Private (Seller)
 export const placeBid = async (req, res) => {
@@ -23,32 +48,33 @@ export const placeBid = async (req, res) => {
       return res.status(400).json({ success: false, message: 'You cannot place a bid on your own request' });
     }
 
-    // Check if seller already bid
+    const { validSpecsCompliance, validPreferredOffered, qualityScore } = computeQualityScore(
+      request,
+      specsCompliance,
+      preferredOffered
+    );
+
+    // Check if seller already bid on this request
     const existingBid = await Bid.findOne({ request: requestId, seller: req.user.id });
     if (existingBid) {
-      return res.status(400).json({ success: false, message: 'You have already placed a bid on this request' });
-    }
+      if (existingBid.status !== 'Withdrawn') {
+        return res.status(400).json({ success: false, message: 'You have already placed a bid on this request' });
+      }
 
-    // Calculate Quality Score based on mandatory and preferred specs compliance
-    const totalMandatory = request.mandatorySpecs?.length || 0;
-    const totalPreferred = request.preferredSpecs?.length || 0;
+      // Re-activate withdrawn bid with updated terms
+      existingBid.bidAmount = bidAmount;
+      existingBid.deliveryTime = deliveryTime;
+      existingBid.proposalMessage = proposalMessage;
+      existingBid.specsCompliance = validSpecsCompliance;
+      existingBid.preferredOffered = validPreferredOffered;
+      existingBid.qualityScore = qualityScore;
+      existingBid.status = 'Pending';
+      await existingBid.save();
 
-    const validSpecsCompliance = Array.isArray(specsCompliance) ? specsCompliance : [];
-    const validPreferredOffered = Array.isArray(preferredOffered) ? preferredOffered : [];
-
-    const satisfiedMandatoryCount = validSpecsCompliance.filter(c => c.satisfied).length;
-    const includedPreferredCount = validPreferredOffered.filter(p => p.included).length;
-
-    let computedQualityScore = 100;
-    if (totalMandatory > 0 && totalPreferred > 0) {
-      // 70% weight to mandatory specs, 30% weight to preferred perks
-      const mandScore = (satisfiedMandatoryCount / totalMandatory) * 70;
-      const prefScore = (includedPreferredCount / totalPreferred) * 30;
-      computedQualityScore = Math.round(mandScore + prefScore);
-    } else if (totalMandatory > 0) {
-      computedQualityScore = Math.round((satisfiedMandatoryCount / totalMandatory) * 100);
-    } else if (totalPreferred > 0) {
-      computedQualityScore = Math.round((includedPreferredCount / totalPreferred) * 100);
+      return res.status(200).json({
+        success: true,
+        data: existingBid,
+      });
     }
 
     const bid = await Bid.create({
@@ -59,7 +85,7 @@ export const placeBid = async (req, res) => {
       proposalMessage,
       specsCompliance: validSpecsCompliance,
       preferredOffered: validPreferredOffered,
-      qualityScore: computedQualityScore
+      qualityScore,
     });
 
     res.status(201).json({
@@ -82,9 +108,13 @@ export const getBidsForRequest = async (req, res) => {
     }
 
     let bids;
-    // If user is the buyer who posted the request, they can see all bids from other sellers
+    // If user is the buyer who posted the request, they can see all active (non-withdrawn) bids from other sellers
     if (request.buyer.toString() === req.user.id) {
-      bids = await Bid.find({ request: req.params.requestId, seller: { $ne: req.user.id } })
+      bids = await Bid.find({
+        request: req.params.requestId,
+        seller: { $ne: req.user.id },
+        status: { $ne: 'Withdrawn' },
+      })
         .populate('seller', 'name email rating profileImage businessName phone')
         .sort({ bidAmount: 1 }); // Sort by lowest bid amount first
     } else {
@@ -145,10 +175,11 @@ export const getReceivedBids = async (req, res) => {
       });
     }
 
-    // 2. Find all bids submitted for these requests by other sellers (strictly excluding self)
+    // 2. Find all non-withdrawn bids submitted for these requests by other sellers (strictly excluding self)
     const bids = await Bid.find({
       request: { $in: myRequestIds },
-      seller: { $ne: userId }
+      seller: { $ne: userId },
+      status: { $ne: 'Withdrawn' },
     })
       .populate('seller', 'name email rating profileImage businessName phone')
       .populate('request', 'title category budget deadline status mandatorySpecs preferredSpecs')
@@ -164,12 +195,19 @@ export const getReceivedBids = async (req, res) => {
   }
 };
 
-// @desc    Update bid status (Accept, Shortlist, Withdraw)
+// @desc    Update bid status (Buyer) or edit/withdraw/re-place bid (Seller)
 // @route   PUT /api/bids/:id
 // @access  Private
 export const updateBidStatus = async (req, res) => {
   try {
-    const { status } = req.body;
+    const {
+      status,
+      bidAmount,
+      deliveryTime,
+      proposalMessage,
+      specsCompliance,
+      preferredOffered,
+    } = req.body;
     const bid = await Bid.findById(req.params.id).populate('request');
 
     if (!bid) {
@@ -177,11 +215,22 @@ export const updateBidStatus = async (req, res) => {
     }
 
     const request = bid.request;
+    const isBuyerAction = ['Shortlisted', 'Accepted', 'Completed'].includes(status);
+    const hasSellerEdits =
+      bidAmount !== undefined ||
+      deliveryTime !== undefined ||
+      proposalMessage !== undefined ||
+      specsCompliance !== undefined ||
+      preferredOffered !== undefined;
 
     // Buyer actions: Shortlist, Accept, or Complete
-    if (['Shortlisted', 'Accepted', 'Completed'].includes(status)) {
+    if (isBuyerAction) {
       if (request.buyer.toString() !== req.user.id) {
         return res.status(401).json({ success: false, message: 'Not authorized to update this bid status' });
+      }
+
+      if (bid.status === 'Withdrawn') {
+        return res.status(400).json({ success: false, message: 'Cannot update a withdrawn bid' });
       }
 
       bid.status = status;
@@ -201,14 +250,54 @@ export const updateBidStatus = async (req, res) => {
         request.status = 'Completed';
         await request.save();
       }
-    } 
-    // Seller actions: Withdraw
+    }
+    // Seller action: Withdraw
     else if (status === 'Withdrawn') {
       if (bid.seller.toString() !== req.user.id) {
         return res.status(401).json({ success: false, message: 'Not authorized to withdraw this bid' });
       }
 
+      if (!['Pending', 'Shortlisted'].includes(bid.status)) {
+        return res.status(400).json({ success: false, message: `Cannot withdraw a bid with status ${bid.status}` });
+      }
+
       bid.status = 'Withdrawn';
+      await bid.save();
+    }
+    // Seller action: Edit Pending bid or re-place a Withdrawn bid
+    else if (hasSellerEdits || status === 'Pending') {
+      if (bid.seller.toString() !== req.user.id) {
+        return res.status(401).json({ success: false, message: 'Not authorized to edit this bid' });
+      }
+
+      if (!request || request.status !== 'Active') {
+        return res.status(400).json({ success: false, message: 'Bidding is closed for this request' });
+      }
+
+      if (!['Pending', 'Withdrawn'].includes(bid.status)) {
+        return res.status(400).json({
+          success: false,
+          message: `Only Pending or Withdrawn bids can be edited (current status: ${bid.status})`,
+        });
+      }
+
+      if (bidAmount !== undefined) bid.bidAmount = bidAmount;
+      if (deliveryTime !== undefined) bid.deliveryTime = deliveryTime;
+      if (proposalMessage !== undefined) bid.proposalMessage = proposalMessage;
+
+      const nextSpecs = specsCompliance !== undefined ? specsCompliance : bid.specsCompliance;
+      const nextPreferred = preferredOffered !== undefined ? preferredOffered : bid.preferredOffered;
+      const { validSpecsCompliance, validPreferredOffered, qualityScore } = computeQualityScore(
+        request,
+        nextSpecs,
+        nextPreferred
+      );
+
+      bid.specsCompliance = validSpecsCompliance;
+      bid.preferredOffered = validPreferredOffered;
+      bid.qualityScore = qualityScore;
+      bid.status = 'Pending';
+
       await bid.save();
     } else {
       return res.status(400).json({ success: false, message: 'Invalid status update request' });

@@ -1,32 +1,49 @@
-import React, { useState, useEffect } from 'react';
-import { X, Gavel, Calendar, ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
+import { X, Gavel, ShieldCheck } from 'lucide-react';
 
-const PlaceBidModal = ({ isOpen, onClose, request, onBidPlaced }) => {
-  const [bidAmount, setBidAmount] = useState('');
-  const [deliveryTime, setDeliveryTime] = useState('3'); // Default 3 days
-  const [proposalMessage, setProposalMessage] = useState('');
-  const [specsCompliance, setSpecsCompliance] = useState([]);
-  const [preferredOffered, setPreferredOffered] = useState([]);
+const buildInitialSpecsCompliance = (request, existingBid) => {
+  if (!request?.mandatorySpecs || !Array.isArray(request.mandatorySpecs)) return [];
+  const prevMap = new Map(
+    (existingBid?.specsCompliance || []).map((item) => [item.spec, item.satisfied])
+  );
+  return request.mandatorySpecs.map((spec) => ({
+    spec,
+    satisfied: prevMap.has(spec) ? Boolean(prevMap.get(spec)) : true,
+  }));
+};
+
+const buildInitialPreferredOffered = (request, existingBid) => {
+  if (!request?.preferredSpecs || !Array.isArray(request.preferredSpecs)) return [];
+  const prevMap = new Map(
+    (existingBid?.preferredOffered || []).map((item) => [item.spec, item.included])
+  );
+  return request.preferredSpecs.map((spec) => ({
+    spec,
+    included: prevMap.has(spec) ? Boolean(prevMap.get(spec)) : false,
+  }));
+};
+
+const PlaceBidModal = ({ isOpen, onClose, request, existingBid = null, onBidPlaced }) => {
+  const [bidAmount, setBidAmount] = useState(
+    existingBid?.bidAmount !== undefined ? String(existingBid.bidAmount) : ''
+  );
+  const [deliveryTime, setDeliveryTime] = useState(
+    existingBid?.deliveryTime !== undefined ? String(existingBid.deliveryTime) : '3'
+  );
+  const [proposalMessage, setProposalMessage] = useState(existingBid?.proposalMessage || '');
+  const [specsCompliance, setSpecsCompliance] = useState(() =>
+    buildInitialSpecsCompliance(request, existingBid)
+  );
+  const [preferredOffered, setPreferredOffered] = useState(() =>
+    buildInitialPreferredOffered(request, existingBid)
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    if (request) {
-      if (request.mandatorySpecs && Array.isArray(request.mandatorySpecs)) {
-        setSpecsCompliance(request.mandatorySpecs.map(spec => ({ spec, satisfied: true })));
-      } else {
-        setSpecsCompliance([]);
-      }
-
-      if (request.preferredSpecs && Array.isArray(request.preferredSpecs)) {
-        setPreferredOffered(request.preferredSpecs.map(spec => ({ spec, included: false })));
-      } else {
-        setPreferredOffered([]);
-      }
-    }
-  }, [request]);
-
   if (!isOpen || !request) return null;
+
+  const isWithdrawnResubmit = existingBid?.status === 'Withdrawn';
+  const isEditing = Boolean(existingBid?._id);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -34,7 +51,7 @@ const PlaceBidModal = ({ isOpen, onClose, request, onBidPlaced }) => {
     setLoading(true);
 
     const bidData = {
-      requestId: request._id,
+      ...(isEditing ? { status: 'Pending' } : { requestId: request._id }),
       bidAmount: Number(bidAmount),
       deliveryTime: Number(deliveryTime),
       proposalMessage,
@@ -43,8 +60,8 @@ const PlaceBidModal = ({ isOpen, onClose, request, onBidPlaced }) => {
     };
 
     try {
-      const res = await fetch('/api/bids', {
-        method: 'POST',
+      const res = await fetch(isEditing ? `/api/bids/${existingBid._id}` : '/api/bids', {
+        method: isEditing ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(bidData)
       });
@@ -57,7 +74,7 @@ const PlaceBidModal = ({ isOpen, onClose, request, onBidPlaced }) => {
         setBidAmount('');
         setProposalMessage('');
       } else {
-        setError(data.message || 'Error placing bid');
+        setError(data.message || (isEditing ? 'Error updating bid' : 'Error placing bid'));
       }
     } catch (err) {
       setError('Server connection error. Please try again.');
@@ -81,9 +98,17 @@ const PlaceBidModal = ({ isOpen, onClose, request, onBidPlaced }) => {
           <div>
             <h3 className="text-xl font-bold text-white flex items-center gap-2">
               <Gavel className="w-5 h-5 text-brand" />
-              <span>Place Your Bid</span>
+              <span>
+                {isWithdrawnResubmit ? 'Place Bid Again' : isEditing ? 'Edit Your Bid' : 'Place Your Bid'}
+              </span>
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">Provide your best offer for this requirement.</p>
+            <p className="text-xs text-slate-400 mt-0.5">
+              {isWithdrawnResubmit
+                ? 'Update your offer terms and resubmit your withdrawn bid.'
+                : isEditing
+                ? 'Adjust your quote, delivery time, or proposal.'
+                : 'Provide your best offer for this requirement.'}
+            </p>
           </div>
           <button 
             onClick={onClose}
@@ -294,7 +319,13 @@ const PlaceBidModal = ({ isOpen, onClose, request, onBidPlaced }) => {
               disabled={loading}
               className="px-5 py-3 bg-brand hover:bg-brand-hover text-white text-sm font-bold rounded-xl transition-all shadow-md shadow-brand/20"
             >
-              {loading ? 'Submitting...' : 'Submit Bid'}
+              {loading
+                ? 'Submitting...'
+                : isWithdrawnResubmit
+                ? 'Place Bid Again'
+                : isEditing
+                ? 'Save Changes'
+                : 'Submit Bid'}
             </button>
           </div>
         </form>

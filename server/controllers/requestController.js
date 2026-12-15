@@ -68,7 +68,7 @@ export const getRequests = async (req, res) => {
     // Fetch bid counts for each request
     const requestsWithBidCount = await Promise.all(
       requests.map(async (request) => {
-        const bidCount = await Bid.countDocuments({ request: request._id });
+        const bidCount = await Bid.countDocuments({ request: request._id, status: { $ne: 'Withdrawn' } });
         return {
           ...request.toObject(),
           bidCount,
@@ -97,7 +97,7 @@ export const getMyRequests = async (req, res) => {
     // Populate bid count for each
     const requestsWithBidCount = await Promise.all(
       requests.map(async (request) => {
-        const bidCount = await Bid.countDocuments({ request: request._id, seller: { $ne: userId } }); // Only count bids from other sellers
+        const bidCount = await Bid.countDocuments({ request: request._id, seller: { $ne: userId }, status: { $ne: 'Withdrawn' } }); // Only count active bids from other sellers
         return {
           ...request.toObject(),
           bidCount,
@@ -126,7 +126,7 @@ export const getRequestById = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Request not found' });
     }
 
-    const bidsCount = await Bid.countDocuments({ request: request._id, seller: { $ne: req.user.id } }); // Only count bids from other sellers
+    const bidsCount = await Bid.countDocuments({ request: request._id, seller: { $ne: req.user.id }, status: { $ne: 'Withdrawn' } }); // Only count active bids from other sellers
 
     res.status(200).json({
       success: true,

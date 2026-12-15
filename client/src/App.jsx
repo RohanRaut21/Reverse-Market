@@ -50,7 +50,58 @@ function AppContent() {
   // Shared state for request details / comparison / place bid target
   const [currentCompareRequest, setCurrentCompareRequest] = useState(null);
   const [currentPlaceBidRequest, setCurrentPlaceBidRequest] = useState(null);
+  const [currentEditBid, setCurrentEditBid] = useState(null);
   const [defaultChatRecipient, setDefaultChatRecipient] = useState(null);
+
+  const openBidModal = (req, existingBid = null) => {
+    setCurrentPlaceBidRequest(req);
+    setCurrentEditBid(existingBid);
+    setIsPlaceBidModalOpen(true);
+  };
+
+  const renderBidActionButton = (req, { isDetail = false } = {}) => {
+    const padding = isDetail ? 'px-5 py-3' : 'px-4 py-2';
+    const existingBid = myBids.find((b) => (b.request?._id || b.request) === req._id);
+
+    if (existingBid?.status === 'Withdrawn') {
+      return (
+        <button
+          onClick={() => openBidModal(req, existingBid)}
+          className={`${padding} bg-brand hover:bg-brand-hover text-white text-xs font-bold rounded-xl transition-all shadow-md ${isDetail ? 'shadow-brand/20' : 'shadow-brand/10'}`}
+        >
+          Place Bid Again
+        </button>
+      );
+    }
+
+    if (existingBid?.status === 'Pending') {
+      return (
+        <button
+          onClick={() => openBidModal(req, existingBid)}
+          className={`${padding} bg-darkBg hover:bg-darkBg-hover border border-brand/40 text-brand text-xs font-bold rounded-xl transition-all`}
+        >
+          Edit Bid
+        </button>
+      );
+    }
+
+    if (existingBid) {
+      return (
+        <span className={`${padding} bg-darkBg border border-darkBg-border text-slate-400 text-xs font-bold rounded-xl text-center`}>
+          {isDetail ? `Bid Status: ${existingBid.status}` : existingBid.status}
+        </span>
+      );
+    }
+
+    return (
+      <button
+        onClick={() => openBidModal(req, null)}
+        className={`${padding} bg-brand hover:bg-brand-hover text-white text-xs font-bold rounded-xl transition-all shadow-md ${isDetail ? 'shadow-brand/20' : 'shadow-brand/10'}`}
+      >
+        {isDetail ? 'Place Bid Now' : 'Place Bid'}
+      </button>
+    );
+  };
 
   // Profile Settings Form State
   const [settingsName, setSettingsName] = useState('');
@@ -130,6 +181,7 @@ function AppContent() {
     setActiveTab('dashboard');
     setCurrentCompareRequest(null);
     setCurrentPlaceBidRequest(null);
+    setCurrentEditBid(null);
   }, [activeRole]);
 
   // Load seller browse requests or bids based on tab
@@ -137,6 +189,7 @@ function AppContent() {
     if (user && activeRole === 'Seller') {
       if (activeTab === 'browseRequests') {
         fetchBrowseRequests();
+        fetchMyBids();
       } else if (activeTab === 'myBids' || activeTab === 'acceptedOrders') {
         fetchMyBids();
       }
@@ -1133,10 +1186,7 @@ function AppContent() {
           return (
             <SellerDashboard 
               user={user}
-              onPlaceBidClick={(req) => {
-                setCurrentPlaceBidRequest(req);
-                setIsPlaceBidModalOpen(true);
-              }}
+              onPlaceBidClick={(req, existingBid) => openBidModal(req, existingBid)}
               onViewRequestClick={(req) => {
                 setCurrentCompareRequest(req);
                 setActiveTab('browseRequests');
@@ -1232,15 +1282,7 @@ function AppContent() {
                     >
                       Close Detail
                     </button>
-                    <button 
-                      onClick={() => {
-                        setCurrentPlaceBidRequest(currentCompareRequest);
-                        setIsPlaceBidModalOpen(true);
-                      }}
-                      className="px-5 py-3 bg-brand hover:bg-brand-hover text-white text-xs font-bold rounded-xl shadow-md shadow-brand/20"
-                    >
-                      Place Bid Now
-                    </button>
+                    {renderBidActionButton(currentCompareRequest, { isDetail: true })}
                   </div>
                 </div>
               </div>
@@ -1322,15 +1364,7 @@ function AppContent() {
                           </div>
 
                           <div className="flex flex-col gap-1">
-                            <button
-                              onClick={() => {
-                                setCurrentPlaceBidRequest(req);
-                                setIsPlaceBidModalOpen(true);
-                              }}
-                              className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-xs font-bold rounded-xl transition-all shadow-md shadow-brand/10"
-                            >
-                              Place Bid
-                            </button>
+                            {renderBidActionButton(req)}
                             <button
                               onClick={() => setCurrentCompareRequest(req)}
                               className="px-4 py-1 text-slate-400 hover:text-white text-xs font-semibold hover:underline"
@@ -1423,12 +1457,37 @@ function AppContent() {
                               </span>
 
                               {bid.status === 'Pending' && (
-                                <button
-                                  onClick={() => handleWithdrawBid(bid._id)}
-                                  className="px-2.5 py-1.5 border border-red-500/20 bg-red-500/5 hover:bg-red-500/10 text-red-400 text-[10px] font-bold rounded-lg transition-all"
-                                >
-                                  Withdraw
-                                </button>
+                                <div className="flex items-center gap-2">
+                                  {req.status === 'Active' && (
+                                    <button
+                                      onClick={() => openBidModal(req, bid)}
+                                      className="px-2.5 py-1.5 border border-brand/30 bg-brand/10 hover:bg-brand/20 text-brand text-[10px] font-bold rounded-lg transition-all"
+                                    >
+                                      Edit Bid
+                                    </button>
+                                  )}
+                                  <button
+                                    onClick={() => handleWithdrawBid(bid._id)}
+                                    className="px-2.5 py-1.5 border border-red-500/20 bg-red-500/5 hover:bg-red-500/10 text-red-400 text-[10px] font-bold rounded-lg transition-all"
+                                  >
+                                    Withdraw
+                                  </button>
+                                </div>
+                              )}
+
+                              {bid.status === 'Withdrawn' && (
+                                req.status === 'Active' ? (
+                                  <button
+                                    onClick={() => openBidModal(req, bid)}
+                                    className="px-3 py-1.5 bg-brand hover:bg-brand-hover text-white text-[10px] font-bold rounded-lg transition-all shadow-md shadow-brand/10"
+                                  >
+                                    Edit & Place Again
+                                  </button>
+                                ) : (
+                                  <span className="text-[10px] text-slate-500 font-semibold">
+                                    Request Closed
+                                  </span>
+                                )
                               )}
                             </div>
                           </div>
@@ -1705,19 +1764,24 @@ function AppContent() {
         }} 
       />
 
-      <PlaceBidModal
-        isOpen={isPlaceBidModalOpen}
-        onClose={() => setIsPlaceBidModalOpen(false)}
-        request={currentPlaceBidRequest}
-        onBidPlaced={() => {
-          setActiveTab('myBids');
-          if (activeTab === 'myBids') {
+      {isPlaceBidModalOpen && currentPlaceBidRequest && (
+        <PlaceBidModal
+          key={`${currentPlaceBidRequest._id}-${currentEditBid?._id || 'new'}-${currentEditBid?.updatedAt || ''}`}
+          isOpen={isPlaceBidModalOpen}
+          onClose={() => {
+            setIsPlaceBidModalOpen(false);
+            setCurrentEditBid(null);
+          }}
+          request={currentPlaceBidRequest}
+          existingBid={currentEditBid}
+          onBidPlaced={() => {
+            setCurrentEditBid(null);
+            setActiveTab('myBids');
             fetchMyBids();
-          } else {
-            window.location.reload(); // Sync
-          }
-        }}
-      />
+            fetchBrowseRequests();
+          }}
+        />
+      )}
     </div>
   );
 }
