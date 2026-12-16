@@ -67,7 +67,7 @@ function AppContent() {
       return (
         <button
           onClick={() => openBidModal(req, existingBid)}
-          className={`${padding} bg-brand hover:bg-brand-hover text-white text-xs font-bold rounded-xl transition-all shadow-md ${isDetail ? 'shadow-brand/20' : 'shadow-brand/10'}`}
+          className={`${padding} bg-brand hover:bg-brand-hover text-white text-xs font-bold rounded-xl transition-all shadow-md whitespace-nowrap ${isDetail ? 'shadow-brand/20' : 'shadow-brand/10'}`}
         >
           Place Bid Again
         </button>
@@ -78,7 +78,7 @@ function AppContent() {
       return (
         <button
           onClick={() => openBidModal(req, existingBid)}
-          className={`${padding} bg-darkBg hover:bg-darkBg-hover border border-brand/40 text-brand text-xs font-bold rounded-xl transition-all`}
+          className={`${padding} bg-brand/15 hover:bg-brand border border-brand/40 text-indigo-200 hover:text-white text-xs font-bold rounded-xl transition-all whitespace-nowrap`}
         >
           Edit Bid
         </button>
@@ -87,7 +87,7 @@ function AppContent() {
 
     if (existingBid) {
       return (
-        <span className={`${padding} bg-darkBg border border-darkBg-border text-slate-400 text-xs font-bold rounded-xl text-center`}>
+        <span className={`${padding} bg-darkBg border border-darkBg-border text-slate-300 text-xs font-bold rounded-xl text-center whitespace-nowrap`}>
           {isDetail ? `Bid Status: ${existingBid.status}` : existingBid.status}
         </span>
       );
@@ -96,7 +96,7 @@ function AppContent() {
     return (
       <button
         onClick={() => openBidModal(req, null)}
-        className={`${padding} bg-brand hover:bg-brand-hover text-white text-xs font-bold rounded-xl transition-all shadow-md ${isDetail ? 'shadow-brand/20' : 'shadow-brand/10'}`}
+        className={`${padding} bg-brand hover:bg-brand-hover text-white text-xs font-bold rounded-xl transition-all shadow-md whitespace-nowrap ${isDetail ? 'shadow-brand/20' : 'shadow-brand/10'}`}
       >
         {isDetail ? 'Place Bid Now' : 'Place Bid'}
       </button>
@@ -379,6 +379,7 @@ function AppContent() {
       if (data.success) {
         fetchReceivedBids();
         fetchBuyerRequests();
+        fetchNotifications();
       }
     } catch (err) {
       console.error('Error updating bid status:', err);
@@ -560,6 +561,25 @@ function AppContent() {
                 onBack={() => {
                   setCurrentCompareRequest(null);
                 }} 
+                onViewOrders={() => {
+                  setCurrentCompareRequest(null);
+                  setActiveTab('orders');
+                }}
+                onBidStatusUpdated={(nextStatus) => {
+                  fetchReceivedBids();
+                  fetchBuyerRequests();
+                  fetchNotifications();
+                  if (nextStatus === 'Accepted' || nextStatus === 'Completed') {
+                    setCurrentCompareRequest((prev) =>
+                      prev
+                        ? {
+                            ...prev,
+                            status: nextStatus === 'Accepted' ? 'In Progress' : 'Completed',
+                          }
+                        : prev
+                    );
+                  }
+                }}
                 onChatClick={(seller) => {
                   setDefaultChatRecipient(seller);
                   setActiveTab('messages');
@@ -613,7 +633,7 @@ function AppContent() {
 
                 {/* Filter Tabs */}
                 <div className="flex bg-darkBg border border-darkBg-border p-0.5 rounded-xl text-xs font-semibold overflow-x-auto max-w-full">
-                  {['All', 'Pending', 'Shortlisted', 'Accepted'].map((tab) => {
+                  {['All', 'Pending', 'Shortlisted', 'Accepted', 'Completed', 'Outbid'].map((tab) => {
                     const count = tab === 'All' 
                       ? receivedBids.length 
                       : receivedBids.filter(b => b.status === tab).length;
@@ -723,7 +743,7 @@ function AppContent() {
                             )}
 
                             <span className={`text-[10px] px-2.5 py-1 rounded-full font-bold uppercase tracking-wider border ${
-                              bid.status === 'Accepted'
+                              bid.status === 'Accepted' || bid.status === 'Completed'
                                 ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
                                 : bid.status === 'Shortlisted'
                                 ? 'bg-blue-500/10 text-blue-400 border-blue-500/30'
@@ -800,7 +820,7 @@ function AppContent() {
                           </span>
 
                           <div className="flex items-center gap-2 flex-wrap justify-end">
-                            {bid.status === 'Pending' && (
+                            {(!bid.request?.status || bid.request.status === 'Active') && bid.status === 'Pending' && (
                               <>
                                 <button
                                   onClick={() => handleBuyerUpdateBidStatus(bid._id, 'Shortlisted')}
@@ -818,7 +838,7 @@ function AppContent() {
                               </>
                             )}
 
-                            {bid.status === 'Shortlisted' && (
+                            {(!bid.request?.status || bid.request.status === 'Active') && bid.status === 'Shortlisted' && (
                               <button
                                 onClick={() => handleBuyerUpdateBidStatus(bid._id, 'Accepted')}
                                 className="px-4 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-500/20 flex items-center gap-1"
@@ -826,6 +846,23 @@ function AppContent() {
                                 <Check className="w-3.5 h-3.5" />
                                 <span>Accept Proposal</span>
                               </button>
+                            )}
+
+                            {bid.status === 'Accepted' && (
+                              <>
+                                <button
+                                  onClick={() => handleBuyerUpdateBidStatus(bid._id, 'Completed')}
+                                  className="px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-500/20"
+                                >
+                                  Mark Completed
+                                </button>
+                                <button
+                                  onClick={() => setActiveTab('orders')}
+                                  className="px-3.5 py-1.5 border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 rounded-xl text-xs font-bold transition-all"
+                                >
+                                  View Order
+                                </button>
+                              </>
                             )}
 
                             {bid.seller && (
@@ -844,10 +881,10 @@ function AppContent() {
                             {bid.request && (
                               <button
                                 onClick={() => setCurrentCompareRequest(bid.request)}
-                                className="px-3.5 py-1.5 bg-brand/10 hover:bg-brand text-brand hover:text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1"
+                                className="px-3.5 py-1.5 bg-brand/15 hover:bg-brand text-indigo-200 hover:text-white border border-brand/30 rounded-xl text-xs font-bold transition-all flex items-center gap-1 whitespace-nowrap"
                               >
                                 <span>Compare Matrix</span>
-                                <ChevronRight className="w-3.5 h-3.5" />
+                                <ChevronRight className="w-3.5 h-3.5 shrink-0" />
                               </button>
                             )}
                           </div>
@@ -873,7 +910,7 @@ function AppContent() {
                 </div>
                 <button 
                   onClick={() => setBuyerNotifications(buyerNotifications.map(n => ({ ...n, unread: false })))}
-                  className="text-xs text-brand hover:underline font-semibold"
+                  className="text-xs text-indigo-300 hover:text-white hover:underline font-semibold whitespace-nowrap transition-colors"
                 >
                   Mark all as read
                 </button>
@@ -990,7 +1027,7 @@ function AppContent() {
                               ) : (
                                 <button 
                                   onClick={() => handleBuyerUpdateBidStatus(order._id, 'Completed')}
-                                  className="px-3 py-1.5 bg-brand hover:bg-brand-hover text-white text-[10px] font-bold rounded-lg transition-all"
+                                  className="px-3 py-1.5 bg-brand hover:bg-brand-hover text-white text-[10px] font-bold rounded-lg transition-all whitespace-nowrap"
                                 >
                                   Mark Completed
                                 </button>
@@ -1396,7 +1433,7 @@ function AppContent() {
 
                 {/* Filter list */}
                 <div className="flex bg-darkBg-card border border-darkBg-border p-0.5 rounded-xl text-xs font-semibold overflow-x-auto max-w-full">
-                  {['All', 'Pending', 'Shortlisted', 'Outbid', 'Withdrawn', 'Accepted'].map((tab) => (
+                  {['All', 'Pending', 'Shortlisted', 'Outbid', 'Withdrawn', 'Accepted', 'Completed'].map((tab) => (
                     <button
                       key={tab}
                       onClick={() => setMyBidsFilter(tab)}
@@ -1443,7 +1480,7 @@ function AppContent() {
 
                             <div className="flex items-center gap-3">
                               <span className={`px-2.5 py-1 rounded-full font-bold text-[10px] uppercase border ${
-                                bid.status === 'Accepted'
+                                bid.status === 'Accepted' || bid.status === 'Completed'
                                   ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
                                   : bid.status === 'Shortlisted'
                                   ? 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20'
@@ -1461,14 +1498,14 @@ function AppContent() {
                                   {req.status === 'Active' && (
                                     <button
                                       onClick={() => openBidModal(req, bid)}
-                                      className="px-2.5 py-1.5 border border-brand/30 bg-brand/10 hover:bg-brand/20 text-brand text-[10px] font-bold rounded-lg transition-all"
+                                      className="px-2.5 py-1.5 border border-brand/40 bg-brand/15 hover:bg-brand text-indigo-200 hover:text-white text-[10px] font-bold rounded-lg transition-all whitespace-nowrap"
                                     >
                                       Edit Bid
                                     </button>
                                   )}
                                   <button
                                     onClick={() => handleWithdrawBid(bid._id)}
-                                    className="px-2.5 py-1.5 border border-red-500/20 bg-red-500/5 hover:bg-red-500/10 text-red-400 text-[10px] font-bold rounded-lg transition-all"
+                                    className="px-2.5 py-1.5 border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-300 hover:text-red-200 text-[10px] font-bold rounded-lg transition-all whitespace-nowrap"
                                   >
                                     Withdraw
                                   </button>
@@ -1479,12 +1516,12 @@ function AppContent() {
                                 req.status === 'Active' ? (
                                   <button
                                     onClick={() => openBidModal(req, bid)}
-                                    className="px-3 py-1.5 bg-brand hover:bg-brand-hover text-white text-[10px] font-bold rounded-lg transition-all shadow-md shadow-brand/10"
+                                    className="px-3 py-1.5 bg-brand hover:bg-brand-hover text-white text-[10px] font-bold rounded-lg transition-all shadow-md shadow-brand/10 whitespace-nowrap"
                                   >
                                     Edit & Place Again
                                   </button>
                                 ) : (
-                                  <span className="text-[10px] text-slate-500 font-semibold">
+                                  <span className="text-[10px] text-slate-400 font-semibold whitespace-nowrap">
                                     Request Closed
                                   </span>
                                 )
@@ -1501,8 +1538,10 @@ function AppContent() {
           );
 
         case 'acceptedOrders':
-          // List accepted seller bids
-          const wonBids = myBids.filter(b => b.status === 'Accepted');
+          // List accepted & completed seller bids (active first)
+          const wonBids = myBids
+            .filter(b => b.status === 'Accepted' || b.status === 'Completed')
+            .sort((a, b) => (a.status === 'Accepted' ? -1 : 1) - (b.status === 'Accepted' ? -1 : 1));
           return (
             <div className="p-8 space-y-8 max-w-7xl mx-auto">
               <div>
@@ -1510,7 +1549,7 @@ function AppContent() {
                   <ShoppingBag className="w-6 h-6 text-brand" />
                   Accepted Orders
                 </h2>
-                <p className="text-slate-400 text-sm mt-1">Review contracts and requests you won that are currently under execution.</p>
+                <p className="text-slate-400 text-sm mt-1">Review active contracts and completed orders you won.</p>
               </div>
 
               {myBidsLoading ? (
@@ -1528,18 +1567,25 @@ function AppContent() {
                   {wonBids.map((bid) => {
                     const req = bid.request;
                     if (!req) return null;
+                    const isOrderCompleted = bid.status === 'Completed' || req.status === 'Completed';
                     return (
                       <div 
                         key={bid._id} 
                         className="bg-darkBg-card border border-darkBg-border hover:border-brand/40 rounded-3xl p-6 shadow-xl flex flex-col justify-between hover:scale-[1.02] transition-all duration-300 group relative overflow-hidden"
                       >
                         {/* Top Decorative bar */}
-                        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-500"></div>
+                        <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${
+                          isOrderCompleted ? 'from-emerald-500 to-green-400' : 'from-blue-500 to-brand'
+                        }`}></div>
 
                         <div className="space-y-4">
                           <div className="flex justify-between items-start">
-                            <span className="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-1 rounded-full font-bold uppercase tracking-wider">
-                              Active Order
+                            <span className={`text-[10px] px-2.5 py-1 rounded-full font-bold uppercase tracking-wider border ${
+                              isOrderCompleted
+                                ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                                : 'bg-blue-500/10 text-blue-400 border-blue-500/20'
+                            }`}>
+                              {isOrderCompleted ? 'Completed ✓' : 'Active Order'}
                             </span>
                             <span className="text-[11px] text-slate-500 font-semibold flex items-center gap-1">
                               <Calendar className="w-3.5 h-3.5" />
@@ -1584,9 +1630,9 @@ function AppContent() {
                               setDefaultChatRecipient(req.buyer);
                               setActiveTab('messages');
                             }}
-                            className="flex-1 py-2.5 bg-brand/10 hover:bg-brand text-brand hover:text-white border border-brand/20 hover:border-brand text-xs font-bold rounded-2xl flex items-center justify-center gap-1.5 transition-all"
+                            className="flex-1 py-2.5 px-4 bg-brand/15 hover:bg-brand text-indigo-200 hover:text-white border border-brand/30 hover:border-brand text-xs font-bold rounded-2xl flex items-center justify-center gap-1.5 transition-all whitespace-nowrap"
                           >
-                            <MessageSquare className="w-4 h-4" /> Message Client
+                            <MessageSquare className="w-4 h-4 shrink-0" /> Message Client
                           </button>
                         </div>
                       </div>
@@ -1610,7 +1656,7 @@ function AppContent() {
                 </div>
                 <button 
                   onClick={() => setSellerNotifications(sellerNotifications.map(n => ({ ...n, unread: false })))}
-                  className="text-xs text-brand hover:underline font-semibold"
+                  className="text-xs text-indigo-300 hover:text-white hover:underline font-semibold whitespace-nowrap transition-colors"
                 >
                   Mark all as read
                 </button>

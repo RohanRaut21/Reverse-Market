@@ -8,6 +8,19 @@
     @apply bg-darkBg text-white font-sans antialiased;
     background-color: #0b0d19;
   }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href],
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled {
+    cursor: not-allowed;
+  }
 }
 
 /* Custom Scrollbar */

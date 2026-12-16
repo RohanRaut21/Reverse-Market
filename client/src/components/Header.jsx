@@ -110,7 +110,7 @@ const Header = ({ activeTab, setActiveTab, onReturnToHomepage, messageCount = 0,
                   toggleActiveRole();
                   setIsDropdownOpen(false);
                 }}
-                className="w-full text-left px-4 py-2 text-xs text-brand hover:text-brand-hover hover:bg-brand/5 font-semibold transition-all border-t border-darkBg-border/40"
+                className="w-full text-left px-4 py-2 text-xs text-indigo-300 hover:text-white hover:bg-brand/20 font-semibold transition-all border-t border-darkBg-border/40 whitespace-nowrap"
               >
                 Switch to {activeRole === 'Buyer' ? 'Seller' : 'Buyer'} Console
               </button>

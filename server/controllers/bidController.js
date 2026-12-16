@@ -233,17 +233,53 @@ export const updateBidStatus = async (req, res) => {
         return res.status(400).json({ success: false, message: 'Cannot update a withdrawn bid' });
       }
 
+      if (status === 'Shortlisted') {
+        if (request.status !== 'Active') {
+          return res.status(400).json({ success: false, message: 'Cannot shortlist bids once the request is no longer active' });
+        }
+        if (bid.status !== 'Pending') {
+          return res.status(400).json({ success: false, message: `Only Pending bids can be shortlisted (current status: ${bid.status})` });
+        }
+      }
+
+      if (status === 'Accepted') {
+        if (bid.status === 'Accepted' || bid.status === 'Completed') {
+          return res.status(400).json({ success: false, message: `Bid is already ${bid.status.toLowerCase()}` });
+        }
+        if (request.status !== 'Active') {
+          return res.status(400).json({ success: false, message: 'A bid has already been accepted for this request' });
+        }
+        const alreadyAccepted = await Bid.findOne({
+          request: request._id,
+          _id: { $ne: bid._id },
+          status: { $in: ['Accepted', 'Completed'] },
+        });
+        if (alreadyAccepted) {
+          return res.status(400).json({ success: false, message: 'Another bid has already been accepted for this request' });
+        }
+      }
+
+      if (status === 'Completed' && bid.status !== 'Accepted') {
+        return res.status(400).json({
+          success: false,
+          message: `Only an Accepted bid can be marked Completed (current status: ${bid.status})`,
+        });
+      }
+
       bid.status = status;
       await bid.save();
 
-      // If accepted, mark other bids as Outbid/Rejected, and mark Request as In Progress
+      // If accepted, mark other active bids as Outbid (leaving Withdrawn intact), and mark Request as In Progress
       if (status === 'Accepted') {
         request.status = 'In Progress';
         await request.save();
 
-        // Mark all other bids for this request as Outbid if they are not shortlisted
         await Bid.updateMany(
-          { request: request._id, _id: { $ne: bid._id } },
+          {
+            request: request._id,
+            _id: { $ne: bid._id },
+            status: { $in: ['Pending', 'Shortlisted'] },
+          },
           { status: 'Outbid' }
         );
       } else if (status === 'Completed') {

@@ -269,7 +269,7 @@ const BuyerDashboard = ({ onCreateRequestClick, onRequestClick, activeTab, setAc
           <div className="text-center pt-2">
             <button 
               onClick={() => setActiveTab('requests')}
-              className="text-xs text-brand hover:underline font-semibold flex items-center gap-1.5 mx-auto"
+              className="text-xs text-indigo-300 hover:text-white hover:underline font-semibold flex items-center gap-1.5 mx-auto transition-colors"
             >
               <span>View All Requests</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -285,7 +285,7 @@ const BuyerDashboard = ({ onCreateRequestClick, onRequestClick, activeTab, setAc
               <h3 className="text-sm font-bold text-white">Recent Activity</h3>
               <button 
                 onClick={() => setActiveTab('notifications')}
-                className="text-[10px] text-brand hover:underline font-semibold"
+                className="text-[10px] text-indigo-300 hover:text-white hover:underline font-semibold transition-colors"
               >
                 View All
               </button>
@@ -320,7 +320,7 @@ const BuyerDashboard = ({ onCreateRequestClick, onRequestClick, activeTab, setAc
               <h3 className="text-sm font-bold text-white">Requests Summary</h3>
               <button 
                 onClick={() => setActiveTab('requests')}
-                className="text-[10px] text-brand hover:underline font-semibold"
+                className="text-[10px] text-indigo-300 hover:text-white hover:underline font-semibold transition-colors"
               >
                 View All
               </button>

@@ -13,7 +13,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 
-const BidComparisonView = ({ request, onBack, onChatClick }) => {
+const BidComparisonView = ({ request, onBack, onChatClick, onViewOrders, onBidStatusUpdated }) => {
   const [bids, setBids] = useState([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
@@ -51,8 +51,8 @@ const BidComparisonView = ({ request, onBack, onChatClick }) => {
       
       const data = await res.json();
       if (data.success) {
-        // Refresh bids
-        fetchBids();
+        await fetchBids();
+        onBidStatusUpdated?.(nextStatus);
       } else {
         setError(data.message || 'Failed to update bid status');
       }
@@ -64,6 +64,11 @@ const BidComparisonView = ({ request, onBack, onChatClick }) => {
   };
 
   const [sortBy, setSortBy] = useState('price'); // 'price', 'quality', 'delivery'
+
+  const acceptedOrCompletedBid = bids.find(
+    (b) => b.status === 'Accepted' || b.status === 'Completed'
+  );
+  const isRequestLocked = Boolean(acceptedOrCompletedBid) || request.status !== 'Active';
 
   const sortedBids = [...bids].sort((a, b) => {
     if (sortBy === 'quality') {
@@ -214,6 +219,44 @@ const BidComparisonView = ({ request, onBack, onChatClick }) => {
             </div>
           )}
 
+          {acceptedOrCompletedBid && (
+            <div className={`p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+              acceptedOrCompletedBid.status === 'Completed'
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                : 'bg-blue-500/10 border-blue-500/30 text-blue-200'
+            }`}>
+              <div className="text-xs space-y-0.5">
+                <span className="font-bold uppercase tracking-wider text-[10px] block">
+                  {acceptedOrCompletedBid.status === 'Completed' ? 'Order Completed ✓' : 'Bid Accepted • Order In Progress'}
+                </span>
+                <p className="text-slate-300">
+                  {acceptedOrCompletedBid.status === 'Completed'
+                    ? `Fulfilled by ${acceptedOrCompletedBid.seller?.businessName || acceptedOrCompletedBid.seller?.name} for ₹${acceptedOrCompletedBid.bidAmount.toLocaleString()}.`
+                    : `Escrow active with ${acceptedOrCompletedBid.seller?.businessName || acceptedOrCompletedBid.seller?.name} for ₹${acceptedOrCompletedBid.bidAmount.toLocaleString()}.`}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 flex-shrink-0">
+                {acceptedOrCompletedBid.status === 'Accepted' && (
+                  <button
+                    onClick={() => handleUpdateStatus(acceptedOrCompletedBid._id, 'Completed')}
+                    disabled={actionLoading}
+                    className="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold rounded-xl transition-all whitespace-nowrap shrink-0"
+                  >
+                    Mark Completed
+                  </button>
+                )}
+                {onViewOrders && (
+                  <button
+                    onClick={onViewOrders}
+                    className="px-3.5 py-2 bg-darkBg hover:bg-darkBg-hover border border-darkBg-border text-white text-xs font-bold rounded-xl transition-all whitespace-nowrap shrink-0"
+                  >
+                    View in My Orders
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
           {loading ? (
             <div className="py-16 text-center text-slate-500">Loading bids comparison matrix...</div>
           ) : bids.length === 0 ? (
@@ -336,35 +379,52 @@ const BidComparisonView = ({ request, onBack, onChatClick }) => {
                             <button
                               onClick={() => onChatClick(bid.seller)}
                               title="Chat with Seller"
-                              className="p-2 rounded-lg bg-darkBg hover:bg-darkBg-hover border border-darkBg-border text-slate-400 hover:text-white transition-all"
+                              className="p-2 rounded-lg bg-darkBg hover:bg-darkBg-hover border border-darkBg-border text-slate-300 hover:text-white transition-all shrink-0"
                             >
                               <MessageSquare className="w-4 h-4" />
                             </button>
 
                             {/* Shortlist button */}
-                            {bid.status === 'Pending' && (
+                            {!isRequestLocked && bid.status === 'Pending' && (
                               <button
                                 onClick={() => handleUpdateStatus(bid._id, 'Shortlisted')}
                                 disabled={actionLoading}
                                 title="Shortlist Bid"
-                                className="p-2 rounded-lg bg-yellow-500/10 hover:bg-yellow-500/20 border border-yellow-500/20 text-yellow-400 transition-all"
+                                className="p-2 rounded-lg bg-yellow-500/15 hover:bg-yellow-500/25 border border-yellow-500/30 text-yellow-300 transition-all shrink-0"
                               >
                                 <UserCheck className="w-4 h-4" />
                               </button>
                             )}
 
-                            {/* Accept button */}
-                            {bid.status !== 'Accepted' ? (
+                            {/* Accept / Post-Accept State */}
+                            {bid.status === 'Accepted' ? (
+                              <div className="flex items-center gap-2 shrink-0">
+                                <span className="px-2.5 py-1 bg-emerald-500/15 text-emerald-300 rounded-lg text-[10px] font-bold border border-emerald-500/30 flex items-center gap-1 whitespace-nowrap">
+                                  <Check className="w-3 h-3" /> Accepted
+                                </span>
+                                <button
+                                  onClick={() => handleUpdateStatus(bid._id, 'Completed')}
+                                  disabled={actionLoading}
+                                  className="px-2.5 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] font-bold rounded-lg transition-all whitespace-nowrap"
+                                >
+                                  Mark Completed
+                                </button>
+                              </div>
+                            ) : bid.status === 'Completed' ? (
+                              <span className="px-2.5 py-1 bg-emerald-500/15 text-emerald-300 rounded-lg text-[10px] font-bold border border-emerald-500/30 flex items-center gap-1 whitespace-nowrap shrink-0">
+                                <Check className="w-3 h-3" /> Completed
+                              </span>
+                            ) : !isRequestLocked && ['Pending', 'Shortlisted'].includes(bid.status) ? (
                               <button
                                 onClick={() => handleUpdateStatus(bid._id, 'Accepted')}
                                 disabled={actionLoading}
-                                className="px-3 py-1.5 bg-brand hover:bg-brand-hover text-white text-[11px] font-bold rounded-lg transition-all"
+                                className="px-3 py-1.5 bg-brand hover:bg-brand-hover text-white text-[11px] font-bold rounded-lg transition-all whitespace-nowrap shrink-0"
                               >
                                 Accept
                               </button>
                             ) : (
-                              <span className="px-2.5 py-1 bg-emerald-500/10 text-emerald-400 rounded-lg text-[10px] font-bold border border-emerald-500/20 flex items-center gap-1">
-                                <Check className="w-3 h-3" /> Accepted
+                              <span className="px-2.5 py-1 bg-rose-500/15 text-rose-300 rounded-lg text-[10px] font-bold border border-rose-500/30 whitespace-nowrap shrink-0">
+                                {bid.status}
                               </span>
                             )}
                           </div>

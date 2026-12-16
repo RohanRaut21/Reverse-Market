@@ -75,7 +75,7 @@ const SellerDashboard = ({
           if (bid.status === 'Shortlisted') {
             shortlistedCount++;
           }
-          if (bid.status === 'Accepted') {
+          if (bid.status === 'Accepted' || bid.status === 'Completed') {
             ordersWon++;
             totalContractValue += bid.bidAmount || 0;
           }
@@ -358,7 +358,7 @@ const SellerDashboard = ({
                           return (
                             <button
                               onClick={() => onPlaceBidClick(req, existingBid)}
-                              className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-xs font-bold rounded-xl transition-all shadow-md shadow-brand/10"
+                              className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-xs font-bold rounded-xl transition-all shadow-md shadow-brand/10 whitespace-nowrap"
                             >
                               Place Bid Again
                             </button>
@@ -368,7 +368,7 @@ const SellerDashboard = ({
                           return (
                             <button
                               onClick={() => onPlaceBidClick(req, existingBid)}
-                              className="px-4 py-2 bg-darkBg hover:bg-darkBg-hover border border-brand/40 text-brand text-xs font-bold rounded-xl transition-all"
+                              className="px-4 py-2 bg-brand/15 hover:bg-brand border border-brand/40 text-indigo-200 hover:text-white text-xs font-bold rounded-xl transition-all whitespace-nowrap"
                             >
                               Edit Bid
                             </button>
@@ -376,7 +376,7 @@ const SellerDashboard = ({
                         }
                         if (existingBid) {
                           return (
-                            <span className="px-4 py-2 bg-darkBg border border-darkBg-border text-slate-400 text-xs font-bold rounded-xl text-center">
+                            <span className="px-4 py-2 bg-darkBg border border-darkBg-border text-slate-300 text-xs font-bold rounded-xl text-center whitespace-nowrap">
                               {existingBid.status}
                             </span>
                           );
@@ -384,7 +384,7 @@ const SellerDashboard = ({
                         return (
                           <button
                             onClick={() => onPlaceBidClick(req, null)}
-                            className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-xs font-bold rounded-xl transition-all shadow-md shadow-brand/10"
+                            className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-xs font-bold rounded-xl transition-all shadow-md shadow-brand/10 whitespace-nowrap"
                           >
                             Place Bid
                           </button>
@@ -392,7 +392,7 @@ const SellerDashboard = ({
                       })()}
                       <button
                         onClick={() => onViewRequestClick(req)}
-                        className="px-4 py-1 text-slate-400 hover:text-white text-xs font-semibold hover:underline"
+                        className="px-4 py-1 text-slate-300 hover:text-white text-xs font-semibold hover:underline whitespace-nowrap"
                       >
                         View Details
                       </button>
@@ -412,7 +412,7 @@ const SellerDashboard = ({
               <h3 className="text-sm font-bold text-white">Recent Activity</h3>
               <button
                 onClick={() => setActiveTab('notifications')}
-                className="text-[10px] text-brand hover:underline font-semibold"
+                className="text-[10px] text-indigo-300 hover:text-white hover:underline font-semibold transition-colors"
               >
                 View All
               </button>
@@ -447,7 +447,7 @@ const SellerDashboard = ({
               <h3 className="text-sm font-bold text-white">My Bids Summary</h3>
               <button
                 onClick={() => setActiveTab('myBids')}
-                className="text-[10px] text-brand hover:underline font-semibold"
+                className="text-[10px] text-indigo-300 hover:text-white hover:underline font-semibold transition-colors"
               >
                 View All
               </button>
@@ -510,30 +510,30 @@ const SellerDashboard = ({
             <div className="grid grid-cols-3 gap-2">
               <button
                 onClick={() => setCurrentCategory("All Requests")}
-                className="p-3 bg-darkBg hover:bg-darkBg-hover border border-darkBg-border rounded-2xl text-center space-y-2 group transition-all"
+                className="p-3 bg-darkBg hover:bg-darkBg-hover border border-darkBg-border hover:border-brand/40 rounded-2xl text-center space-y-2 group transition-all"
               >
-                <Search className="w-5 h-5 text-brand mx-auto group-hover:scale-105 transition-transform" />
-                <span className="text-[10px] text-slate-400 font-semibold block leading-tight">
+                <Search className="w-5 h-5 text-indigo-300 mx-auto group-hover:scale-105 transition-transform" />
+                <span className="text-[10px] text-slate-200 group-hover:text-white font-semibold block leading-tight">
                   Browse Requests
                 </span>
               </button>
 
               <button
                 onClick={() => setActiveTab("myBids")}
-                className="p-3 bg-darkBg hover:bg-[#1b1e38] border border-darkBg-border rounded-2xl text-center space-y-2 group transition-all"
+                className="p-3 bg-darkBg hover:bg-[#1b1e38] border border-darkBg-border hover:border-blue-400/40 rounded-2xl text-center space-y-2 group transition-all"
               >
                 <Gavel className="w-5 h-5 text-blue-400 mx-auto group-hover:scale-105 transition-transform" />
-                <span className="text-[10px] text-slate-400 font-semibold block leading-tight">
+                <span className="text-[10px] text-slate-200 group-hover:text-white font-semibold block leading-tight">
                   My Bids
                 </span>
               </button>
 
               <button
                 onClick={() => setActiveTab("messages")}
-                className="p-3 bg-darkBg hover:bg-darkBg-hover border border-darkBg-border rounded-2xl text-center space-y-2 group transition-all"
+                className="p-3 bg-darkBg hover:bg-darkBg-hover border border-darkBg-border hover:border-emerald-400/40 rounded-2xl text-center space-y-2 group transition-all"
               >
                 <MessageSquare className="w-5 h-5 text-emerald-400 mx-auto group-hover:scale-105 transition-transform" />
-                <span className="text-[10px] text-slate-400 font-semibold block leading-tight">
+                <span className="text-[10px] text-slate-200 group-hover:text-white font-semibold block leading-tight">
                   Messages
                 </span>
               </button>

@@ -237,13 +237,13 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
               <>
                 <button 
                   onClick={onLoginClick}
-                  className="px-4 py-2 text-sm font-semibold border border-darkBg-border hover:bg-darkBg-hover rounded-xl transition-all"
+                  className="px-4 py-2 text-sm font-semibold border border-darkBg-border hover:bg-darkBg-hover text-slate-200 hover:text-white rounded-xl transition-all whitespace-nowrap"
                 >
                   Login
                 </button>
                 <button 
                   onClick={onLoginClick}
-                  className="px-4 py-2 text-sm font-semibold bg-brand hover:bg-brand-hover text-white rounded-xl shadow-lg shadow-brand/20 transition-all"
+                  className="px-4 py-2 text-sm font-semibold bg-brand hover:bg-brand-hover text-white rounded-xl shadow-lg shadow-brand/20 transition-all whitespace-nowrap"
                 >
                   Sign Up
                 </button>
@@ -293,26 +293,26 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
           >
             <button 
               onClick={user ? () => onGoToDashboard('Buyer') : onLoginClick}
-              className="w-full sm:w-auto px-6 py-4 bg-brand hover:bg-brand-hover rounded-2xl font-bold flex items-center justify-between sm:justify-center gap-8 shadow-lg shadow-brand/20 transition-all group"
+              className="w-full sm:w-auto px-6 py-4 bg-brand hover:bg-brand-hover text-white rounded-2xl font-bold flex items-center justify-between sm:justify-center gap-8 shadow-lg shadow-brand/20 transition-all group"
             >
               <div className="text-left">
-                <span className="block text-xs text-brand-blue font-bold tracking-wider uppercase">I'm a Buyer</span>
-                <span className="text-sm">Post a Request</span>
+                <span className="block text-xs text-cyan-200 font-bold tracking-wider uppercase">I'm a Buyer</span>
+                <span className="text-sm text-white">Post a Request</span>
               </div>
-              <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center group-hover:translate-x-1 transition-transform">
+              <div className="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center group-hover:translate-x-1 transition-transform shrink-0">
                 <ArrowRight className="w-4 h-4 text-white" />
               </div>
             </button>
 
             <button 
               onClick={user ? () => onGoToDashboard('Seller') : onLoginClick}
-              className="w-full sm:w-auto px-6 py-4 bg-darkBg-card hover:bg-darkBg-hover border border-darkBg-border rounded-2xl font-bold flex items-center justify-between sm:justify-center gap-8 transition-all group"
+              className="w-full sm:w-auto px-6 py-4 bg-darkBg-card hover:bg-darkBg-hover border border-darkBg-border hover:border-brand/40 text-white rounded-2xl font-bold flex items-center justify-between sm:justify-center gap-8 transition-all group"
             >
               <div className="text-left">
-                <span className="block text-xs text-slate-400 font-bold tracking-wider uppercase">I'm a Seller</span>
-                <span className="text-sm">Start Bidding</span>
+                <span className="block text-xs text-slate-300 font-bold tracking-wider uppercase">I'm a Seller</span>
+                <span className="text-sm text-white">Start Bidding</span>
               </div>
-              <div className="w-8 h-8 rounded-xl bg-white/5 border border-darkBg-border flex items-center justify-center group-hover:translate-x-1 transition-transform">
+              <div className="w-8 h-8 rounded-xl bg-white/5 border border-darkBg-border flex items-center justify-center group-hover:translate-x-1 transition-transform shrink-0">
                 <ArrowRight className="w-4 h-4 text-white" />
               </div>
             </button>
@@ -544,14 +544,14 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
                         href={prod.amazonUrl} 
                         target="_blank" 
                         rel="noopener noreferrer"
-                        className="py-2 bg-darkBg hover:bg-darkBg-hover border border-darkBg-border text-[10px] font-semibold text-slate-300 hover:text-white rounded-lg flex items-center justify-center gap-1 transition-all"
+                        className="py-2 px-2 bg-darkBg hover:bg-darkBg-hover border border-darkBg-border text-[10px] font-semibold text-slate-200 hover:text-white rounded-lg flex items-center justify-center gap-1 transition-all whitespace-nowrap"
                       >
                         <span>View Details</span>
-                        <ExternalLink className="w-2.5 h-2.5" />
+                        <ExternalLink className="w-2.5 h-2.5 shrink-0" />
                       </a>
                       <button 
                         onClick={() => handleImportProduct(prod)}
-                        className="py-2 bg-brand hover:bg-brand-hover text-white text-[10px] font-bold rounded-lg transition-all shadow-sm"
+                        className="py-2 px-2 bg-brand hover:bg-brand-hover text-white text-[10px] font-bold rounded-lg transition-all shadow-sm whitespace-nowrap"
                       >
                         Import & Request
                       </button>

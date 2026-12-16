@@ -96,14 +96,14 @@ const Sidebar = ({ activeTab, setActiveTab, onLogoClick, messageCount = 0, notif
       <div className="p-4 border-t border-darkBg-border space-y-3">
         <button
           onClick={toggleActiveRole}
-          className={`w-full py-2.5 border rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 transition-all shadow-md ${
+          className={`w-full py-2.5 px-3 border rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 transition-all shadow-md whitespace-nowrap ${
             activeRole === 'Buyer'
-              ? 'bg-brand/10 hover:bg-brand/20 border-brand/20 text-brand shadow-brand/5'
-              : 'bg-blue-500/10 hover:bg-blue-500/20 border-blue-500/20 text-blue-400 shadow-blue-500/5'
+              ? 'bg-brand/15 hover:bg-brand/25 border-brand/40 text-indigo-200 hover:text-white shadow-brand/5'
+              : 'bg-blue-500/15 hover:bg-blue-500/25 border-blue-500/40 text-blue-300 hover:text-white shadow-blue-500/5'
           }`}
         >
           <span>Switch to {activeRole === 'Buyer' ? 'Seller' : 'Buyer'} Console</span>
-          <ArrowRight className="w-3.5 h-3.5" />
+          <ArrowRight className="w-3.5 h-3.5 shrink-0" />
         </button>
 
         <button

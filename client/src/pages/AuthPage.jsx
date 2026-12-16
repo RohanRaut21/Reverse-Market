@@ -413,7 +413,7 @@ const AuthPage = ({ onBackToLanding }) => {
                   type="button"
                   onClick={handleResendOtp}
                   disabled={resendCooldown > 0 || loading}
-                  className="text-brand hover:underline font-semibold disabled:text-slate-500 disabled:no-underline"
+                  className="text-indigo-300 hover:text-white hover:underline font-semibold disabled:text-slate-500 disabled:no-underline transition-colors"
                 >
                   {resendCooldown > 0
                     ? `Resend code in ${resendCooldown}s`
@@ -516,7 +516,7 @@ const AuthPage = ({ onBackToLanding }) => {
                     <span className="text-xs font-bold text-white block">
                       I'm a Buyer
                     </span>
-                    <span className="text-[10px] text-slate-500 block leading-tight mt-0.5">
+                    <span className="text-[10px] text-slate-400 block leading-tight mt-0.5">
                       Post requests and get offers
                     </span>
                   </div>
@@ -538,7 +538,7 @@ const AuthPage = ({ onBackToLanding }) => {
                     <span className="text-xs font-bold text-white block">
                       I'm a Seller
                     </span>
-                    <span className="text-[10px] text-slate-500 block leading-tight mt-0.5">
+                    <span className="text-[10px] text-slate-400 block leading-tight mt-0.5">
                       Sell and grow your business
                     </span>
                   </div>
@@ -696,7 +696,7 @@ const AuthPage = ({ onBackToLanding }) => {
               <div className="text-right">
                 <a
                   href="#"
-                  className="text-xs text-brand hover:underline font-semibold"
+                  className="text-xs text-indigo-300 hover:text-white hover:underline font-semibold transition-colors"
                 >
                   Forgot Password?
                 </a>
@@ -770,7 +770,7 @@ const AuthPage = ({ onBackToLanding }) => {
                 setIsLogin(!isLogin);
                 setError("");
               }}
-              className="text-xs text-brand hover:underline font-bold transition-all"
+              className="text-xs text-indigo-300 hover:text-white hover:underline font-bold transition-all"
             >
               {isLogin ? "Sign Up" : "Login"}
             </button>
