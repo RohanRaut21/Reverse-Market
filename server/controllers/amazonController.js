@@ -198,6 +198,24 @@ const extractPrice = (sourceObj) => {
   return { raw: '₹0', value: 0 };
 };
 
+// Detect whether key is a 64-char hex SerpApi key or a SearchApi.io key
+const resolveSearchProvider = () => {
+  const searchApiKey = process.env.SEARCHAPI_API_KEY?.trim();
+  const serpApiKey = process.env.SERPAPI_API_KEY?.trim();
+
+  if (searchApiKey) {
+    return { provider: 'searchapi', apiKey: searchApiKey };
+  }
+  if (!serpApiKey) {
+    return { provider: null, apiKey: '' };
+  }
+  const isSerpApiHex = /^[0-9a-f]{64}$/i.test(serpApiKey);
+  return {
+    provider: isSerpApiHex ? 'serpapi' : 'searchapi',
+    apiKey: serpApiKey,
+  };
+};
+
 export const searchAmazonProducts = async (req, res, next) => {
   try {
     const { q } = req.query;
@@ -206,30 +224,32 @@ export const searchAmazonProducts = async (req, res, next) => {
     }
 
     const queryStr = q.trim();
-    const apiKey = process.env.SERPAPI_API_KEY;
+    const { provider, apiKey } = resolveSearchProvider();
 
     if (!apiKey) {
-      console.log('SerpApi API Key not configured. Using high-fidelity mock fallback.');
+      console.log('Amazon Search API Key not configured. Using high-fidelity mock fallback.');
       return handleMockFallback(queryStr, res);
     }
 
-    // Call SerpApi Amazon engine
-    const serpApiUrl = `https://serpapi.com/search.json?engine=amazon&k=${encodeURIComponent(queryStr)}&amazon_domain=amazon.in&api_key=${apiKey}`;
-    
-    const response = await fetch(serpApiUrl);
-    
+    const searchUrl =
+      provider === 'serpapi'
+        ? `https://serpapi.com/search.json?engine=amazon&k=${encodeURIComponent(queryStr)}&amazon_domain=amazon.in&api_key=${apiKey}`
+        : `https://www.searchapi.io/api/v1/search?engine=amazon_search&q=${encodeURIComponent(queryStr)}&amazon_domain=amazon.in&api_key=${apiKey}`;
+
+    const response = await fetch(searchUrl, { signal: AbortSignal.timeout(10000) });
+
     if (!response.ok) {
-      throw new Error(`SerpApi request failed with status ${response.status}`);
+      throw new Error(`${provider} request failed with status ${response.status}`);
     }
 
     const data = await response.json();
 
     if (!data.organic_results || !Array.isArray(data.organic_results)) {
-      console.log('SerpApi organic results missing. Falling back to mock data.');
+      console.log(`${provider} organic results missing. Falling back to mock data.`);
       return handleMockFallback(queryStr, res);
     }
 
-    // Map SerpApi results to our schema (limit to 4 for clean landing page grid representation)
+    // Map results to our schema (limit to 4 for clean landing page grid representation)
     const items = data.organic_results.slice(0, 4).map((item, idx) => {
       // Determine numeric price using robust candidates check
       let priceStr = '₹0';
@@ -265,7 +285,7 @@ export const searchAmazonProducts = async (req, res, next) => {
       }
 
       return {
-        id: item.asin || `serp-${idx}-${Date.now()}`,
+        id: item.asin || `${provider}-${idx}-${Date.now()}`,
         title: item.title,
         category: determineCategory(item.title, queryStr),
         price: priceStr,
@@ -279,12 +299,12 @@ export const searchAmazonProducts = async (req, res, next) => {
 
     return res.status(200).json({
       success: true,
-      source: 'SerpApi real-time search',
+      source: `${provider === 'serpapi' ? 'SerpApi' : 'SearchApi.io'} real-time search`,
       data: items
     });
 
   } catch (error) {
-    console.error('SerpApi search error:', error.message);
+    console.error('Amazon search error:', error.message);
     // Silent failover to mock search so that frontend user experience remains functional
     return handleMockFallback(req.query.q, res);
   }
@@ -394,9 +414,9 @@ export const getProductDetails = async (req, res, next) => {
       });
     }
 
-    const apiKey = process.env.SERPAPI_API_KEY;
+    const { provider, apiKey } = resolveSearchProvider();
     if (!apiKey) {
-      console.log('SerpApi API Key not configured. Using detail mock fallback.');
+      console.log('Amazon Search API Key not configured. Using detail mock fallback.');
       return res.status(200).json({
         success: true,
         source: 'Mock fallback (no key)',
@@ -410,47 +430,62 @@ export const getProductDetails = async (req, res, next) => {
           image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=400',
           images: ['https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=400'],
           category: 'Electronics',
-          description: `Offline mock detail fallback for ASIN: ${asin}.\nPlease configure SERPAPI_API_KEY in the server .env to fetch real-time specifications from Amazon.`,
+          description: `Offline mock detail fallback for ASIN: ${asin}.\nPlease configure SERPAPI_API_KEY or SEARCHAPI_API_KEY in the server .env to fetch real-time specifications from Amazon.`,
           amazonUrl: `https://www.amazon.in/dp/${asin}`
         }
       });
     }
 
-    // Call SerpApi amazon_product engine
-    const serpApiUrl = `https://serpapi.com/search.json?engine=amazon_product&asin=${asin}&amazon_domain=amazon.in&api_key=${apiKey}`;
-    
-    const response = await fetch(serpApiUrl);
-    
+    const detailUrl =
+      provider === 'serpapi'
+        ? `https://serpapi.com/search.json?engine=amazon_product&asin=${encodeURIComponent(asin)}&amazon_domain=amazon.in&api_key=${apiKey}`
+        : `https://www.searchapi.io/api/v1/search?engine=amazon_product&asin=${encodeURIComponent(asin)}&amazon_domain=amazon.in&api_key=${apiKey}`;
+
+    const response = await fetch(detailUrl, { signal: AbortSignal.timeout(10000) });
+
     if (!response.ok) {
-      throw new Error(`SerpApi Product API failed with status ${response.status}`);
+      throw new Error(`${provider} Product API failed with status ${response.status}`);
     }
 
     const data = await response.json();
-    const product = data.product_results;
+    // SearchApi.io returns `data.product`; SerpApi returns `data.product_results`
+    const product = data.product || data.product_results;
 
     if (!product) {
-      throw new Error('Product results missing from SerpApi response');
+      throw new Error(`Product results missing from ${provider} response`);
     }
 
-    // Parse specifications list
+    // Parse specifications list (SerpApi object or SearchApi array)
     let specText = '';
     if (data.item_specifications && typeof data.item_specifications === 'object') {
-      specText = '\n\nItem Specifications:\n' + 
+      specText = '\n\nItem Specifications:\n' +
         Object.entries(data.item_specifications)
+          .slice(0, 15)
           .map(([key, val]) => `- ${key}: ${val}`)
+          .join('\n');
+    } else if (Array.isArray(product.specifications) && product.specifications.length > 0) {
+      specText = '\n\nItem Specifications:\n' +
+        product.specifications
+          .slice(0, 15)
+          .map((s) => `- ${s.name}: ${s.value}`)
           .join('\n');
     }
 
-    // Parse description text
-    const productDescText = data.product_description || product.description || '';
+    // Parse description text (SerpApi description or SearchApi feature_bullets)
+    const bulletText = Array.isArray(product.feature_bullets) && product.feature_bullets.length > 0
+      ? product.feature_bullets.map((b) => `- ${b}`).join('\n')
+      : '';
+    const productDescText = data.product_description || product.description || bulletText;
     const fullDesc = `Imported from Amazon:\n\n${productDescText}${specText}\n\n- Amazon Rating: ${product.rating || '4.4'} / 5 (${(product.reviews || product.ratings_total || 0).toLocaleString()} reviews)\n- Product Link: ${product.link || `https://www.amazon.in/dp/${asin}`}`;
 
-    // Get images array if present
+    // Get images array if present (strings or { link } objects)
     let productImages = [];
-    if (product.images && Array.isArray(product.images)) {
-      productImages = product.images;
-    } else if (product.media && Array.isArray(product.media)) {
-      productImages = product.media.map(m => m.link);
+    if (Array.isArray(product.images)) {
+      productImages = product.images
+        .map((img) => (typeof img === 'string' ? img : img?.link))
+        .filter(Boolean);
+    } else if (Array.isArray(product.media)) {
+      productImages = product.media.map((m) => m?.link).filter(Boolean);
     }
 
     // Robust price extraction for product details page
@@ -459,6 +494,8 @@ export const getProductDetails = async (req, res, next) => {
 
     const detailsPriceCandidates = [
       product.price,
+      product.extracted_price,
+      product.buybox?.price,
       product.buybox_winner?.price,
       data.price
     ];
@@ -481,6 +518,7 @@ export const getProductDetails = async (req, res, next) => {
     let rawOriginalPrice = '';
     const originalPriceCandidates = [
       product.original_price,
+      product.buybox?.original_price,
       product.buybox_winner?.original_price,
       data.original_price
     ];
@@ -497,11 +535,26 @@ export const getProductDetails = async (req, res, next) => {
       }
     }
 
+    // Compute price from SearchApi buybox original_price + save percentage if price omitted
+    if (numericPrice === 0 && product.buybox?.original_price && product.buybox?.save?.percentage) {
+      const orig = extractPrice(product.buybox.original_price);
+      if (orig.value > 0) {
+        numericPrice = Math.round(orig.value * (1 - product.buybox.save.percentage / 100));
+        rawPrice = `₹${numericPrice.toLocaleString()}`;
+      }
+    }
+
     // Fallback original price markup if missing
     if (!rawOriginalPrice && numericPrice > 0) {
       const markup = Math.round(numericPrice * 1.22);
       rawOriginalPrice = `₹${markup.toLocaleString()}`;
     }
+
+    const primaryImage =
+      product.main_image ||
+      product.thumbnail ||
+      productImages[0] ||
+      'https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=400';
 
     // Mapped result matching schema
     const result = {
@@ -512,20 +565,20 @@ export const getProductDetails = async (req, res, next) => {
       originalPrice: rawOriginalPrice,
       rating: product.rating || 4.4,
       reviews: product.reviews || product.ratings_total || 120,
-      image: product.thumbnail || product.images?.[0] || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=400',
-      images: productImages.length > 0 ? productImages : [product.thumbnail || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=400'],
+      image: primaryImage,
+      images: productImages.length > 0 ? productImages : [primaryImage],
       description: fullDesc,
       amazonUrl: product.link || `https://www.amazon.in/dp/${asin}`
     };
 
     return res.status(200).json({
       success: true,
-      source: 'SerpApi real-time product details',
+      source: `${provider === 'serpapi' ? 'SerpApi' : 'SearchApi.io'} real-time product details`,
       data: result
     });
 
   } catch (error) {
-    console.error(`SerpApi Product detail error:`, error.message);
+    console.error('Amazon product detail error:', error.message);
     return res.status(200).json({
       success: true,
       source: 'Error mock detail fallback',
