@@ -33,15 +33,15 @@ import {
 } from 'recharts';
 
 const CRITERIA_META = [
-  { key: 'requirementMatching', label: 'Req. Match', color: '#2563eb' },
+  { key: 'requirementMatching', label: 'Req. Match', color: '#5c42ff' },
   { key: 'price', label: 'Price', color: '#10b981' },
-  { key: 'quality', label: 'Quality', color: '#06b6d4' },
+  { key: 'quality', label: 'Quality', color: '#00d2ff' },
   { key: 'ratings', label: 'Ratings', color: '#f59e0b' },
-  { key: 'delivery', label: 'Delivery', color: '#6366f1' },
+  { key: 'delivery', label: 'Delivery', color: '#ec4899' },
   { key: 'warranty', label: 'Warranty', color: '#8b5cf6' },
 ];
 
-const RADAR_COLORS = ['#2563eb', '#10b981', '#06b6d4', '#f59e0b'];
+const RADAR_COLORS = ['#5c42ff', '#10b981', '#00d2ff', '#f59e0b'];
 
 const BADGE_STYLES = {
   'Best Value': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
@@ -64,7 +64,7 @@ const DEFAULT_WEIGHTS_PERCENT = {
 };
 
 const ScoreBar = ({ value, colorClass = 'bg-brand' }) => (
-  <div className="w-full h-1.5 bg-darkBg rounded-full overflow-hidden border border-darkBg-border/70">
+  <div className="w-full h-1.5 bg-[#0b0d19] rounded-full overflow-hidden border border-darkBg-border/60">
     <div
       className={`h-full rounded-full transition-all duration-500 ${colorClass}`}
       style={{ width: `${Math.min(100, Math.max(0, Number(value) || 0))}%` }}
@@ -281,13 +281,13 @@ const SellerComparisonDashboard = ({
   if (!activeRequest) {
     return (
       <div className="p-8 max-w-6xl mx-auto">
-        <div className="bg-darkBg-card border border-darkBg-border rounded-2xl p-12 text-center space-y-4">
-          <div className="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 mx-auto">
-            <Sparkles className="w-6 h-6" />
+        <div className="bg-darkBg-card border border-darkBg-border rounded-3xl p-12 text-center space-y-4 shadow-xl">
+          <div className="w-14 h-14 rounded-2xl bg-brand/15 border border-brand/30 flex items-center justify-center text-indigo-300 mx-auto">
+            <Sparkles className="w-7 h-7" />
           </div>
-          <h2 className="text-xl font-bold text-white">Seller Comparison Dashboard</h2>
-          <p className="text-xs text-zinc-400 max-w-md mx-auto leading-relaxed">
-            Post a requirement first so sellers can submit structured bids. We will rank sellers on price, quality, ratings, delivery, warranty, and mandatory requirement compliance.
+          <h2 className="text-xl font-bold text-white">ML Seller Comparison Dashboard</h2>
+          <p className="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
+            Post a requirement first so sellers can submit structured bids. Our MCDM model will rank sellers on price, quality, ratings, delivery, warranty, and mandatory requirement compliance.
           </p>
           {onCreateRequestClick && (
             <button
@@ -322,10 +322,10 @@ const SellerComparisonDashboard = ({
             </div>
             <div>
               <h2 className="text-2xl font-extrabold tracking-tight text-white">
-                Seller Comparison Dashboard
+                ML Seller Comparison Dashboard
               </h2>
-              <p className="text-xs text-zinc-400">
-                Weighted multi-criteria ranking with mandatory specification priority and score breakdowns
+              <p className="text-xs text-slate-400">
+                Multi-Criteria Decision Making (MCDM) ranking with mandatory specification priority & transparent score explanations
               </p>
             </div>
           </div>
@@ -354,8 +354,8 @@ const SellerComparisonDashboard = ({
         )}
       </div>
 
-      {/* Request Summary + Weight Controls */}
-      <div className="bg-darkBg-card border border-darkBg-border rounded-2xl p-5 space-y-4">
+      {/* Request Summary + MCDM Weight Controls */}
+      <div className="bg-darkBg-card border border-darkBg-border rounded-3xl p-5 shadow-xl space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-darkBg-border/50 pb-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
@@ -432,9 +432,9 @@ const SellerComparisonDashboard = ({
           )}
         </div>
 
-        {/* Interactive Custom Sliders */}
+        {/* Interactive Custom MCDM Sliders */}
         {showCustomWeights && (
-          <div className="bg-darkBg border border-darkBg-border rounded-xl p-4 space-y-4">
+          <div className="bg-[#0b0d19] border border-darkBg-border/80 rounded-2xl p-4 space-y-4">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <p className="text-xs text-slate-300 font-semibold">
                 Adjust criterion importance (auto-normalized to 100%; mandatory spec gate remains enforced).
@@ -530,81 +530,81 @@ const SellerComparisonDashboard = ({
       )}
 
       {loading ? (
-        <div className="bg-darkBg-card border border-darkBg-border rounded-2xl p-16 text-center text-zinc-400 text-xs flex flex-col items-center gap-3">
-          <div className="w-7 h-7 border-3 border-brand border-t-transparent rounded-full animate-spin" />
-          <span>Calculating seller rankings on live bids...</span>
+        <div className="bg-darkBg-card border border-darkBg-border rounded-3xl p-16 text-center text-slate-400 text-xs flex flex-col items-center gap-3">
+          <div className="w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin" />
+          <span>Running MCDM ranking model on live seller bids...</span>
         </div>
       ) : rankedSellers.length === 0 ? (
-        <div className="bg-darkBg-card border border-darkBg-border rounded-2xl p-14 text-center space-y-2 text-zinc-400 text-xs">
-          <p className="text-sm font-semibold text-white">No Active Bids Yet for This Request</p>
-          <p>As soon as sellers submit proposals, scores, rankings, and explanations will appear here.</p>
+        <div className="bg-darkBg-card border border-darkBg-border rounded-3xl p-14 text-center space-y-2 text-slate-400 text-xs">
+          <p className="text-sm font-bold text-white">No Active Bids Yet for This Request</p>
+          <p>As soon as sellers submit proposals, the ML comparison dashboard will score, rank, and explain them here.</p>
         </div>
       ) : (
         <>
           {/* Best-Value Seller Spotlight + KPI Cards */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             {/* Best-Value Card */}
             {bestSeller && (
-              <div className="lg:col-span-7 bg-darkBg-card border border-emerald-500/40 rounded-2xl p-6 flex flex-col justify-between space-y-5">
+              <div className="lg:col-span-7 bg-gradient-to-br from-[#161936] via-[#121426] to-[#0f172a] border border-brand/45 rounded-3xl p-6 shadow-2xl flex flex-col justify-between space-y-5 relative overflow-hidden">
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                   <div className="flex items-center gap-3.5">
-                    <div className="w-11 h-11 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center text-base shrink-0 tabular-nums">
+                    <div className="w-12 h-12 rounded-2xl bg-emerald-500 text-white font-extrabold flex items-center justify-center text-base shadow-lg shrink-0">
                       #1
                     </div>
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-[10px] px-2.5 py-0.5 rounded-full font-semibold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 flex items-center gap-1">
+                        <span className="text-[10px] px-2.5 py-0.5 rounded-full font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1">
                           <Award className="w-3 h-3" /> Best-Value Seller
                         </span>
-                        <span className="text-[10px] text-amber-300 font-semibold flex items-center gap-1 bg-amber-500/10 px-2 py-0.5 rounded-full tabular-nums">
+                        <span className="text-[10px] text-amber-300 font-bold flex items-center gap-0.5 bg-amber-500/10 px-2 py-0.5 rounded-full">
                           <Star className="w-3 h-3 fill-current" /> {bestSeller.sellerMetrics.rating}
                         </span>
                       </div>
-                      <h3 className="text-lg font-bold text-white">
+                      <h3 className="text-lg font-extrabold text-white">
                         {bestSeller.bid?.seller?.businessName || bestSeller.bid?.seller?.name}
                       </h3>
-                      <p className="text-[11px] text-zinc-400">
-                        {bestSeller.sellerMetrics.completedOrders} completed order(s) /{' '}
+                      <p className="text-[11px] text-slate-400">
+                        {bestSeller.sellerMetrics.completedOrders} completed order(s) •{' '}
                         {bestSeller.productCondition}
                       </p>
                     </div>
                   </div>
 
-                  {/* Final Score Box */}
-                  <div className="bg-darkBg border border-emerald-500/30 rounded-xl px-4 py-2.5 text-center shrink-0">
-                    <span className="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold block">
-                      Overall Score
+                  {/* Final ML Score Box */}
+                  <div className="bg-[#0b0d19]/90 border border-emerald-500/30 rounded-2xl px-4 py-3 text-center shrink-0">
+                    <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold block">
+                      ML Score
                     </span>
-                    <span className="text-3xl font-bold text-emerald-400 tabular-nums">
+                    <span className="text-3xl font-extrabold text-emerald-400">
                       {bestSeller.finalScore}
                     </span>
-                    <span className="text-xs text-zinc-400 font-semibold"> / 100</span>
+                    <span className="text-xs text-slate-400 font-bold"> / 100</span>
                   </div>
                 </div>
 
                 {/* Key Metrics Row */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                  <div className="bg-darkBg border border-darkBg-border p-3 rounded-xl">
-                    <span className="text-[10px] text-zinc-400 block">Quoted Price</span>
-                    <span className="text-sm font-bold text-white tabular-nums">
+                  <div className="bg-[#0b0d19]/80 border border-darkBg-border/60 p-3 rounded-2xl">
+                    <span className="text-[10px] text-slate-400 block">Quoted Price</span>
+                    <span className="text-sm font-extrabold text-white">
                       ₹{bestSeller.bidAmount.toLocaleString()}
                     </span>
                   </div>
-                  <div className="bg-darkBg border border-darkBg-border p-3 rounded-xl">
-                    <span className="text-[10px] text-zinc-400 block">Delivery</span>
-                    <span className="text-sm font-bold text-white tabular-nums">
+                  <div className="bg-[#0b0d19]/80 border border-darkBg-border/60 p-3 rounded-2xl">
+                    <span className="text-[10px] text-slate-400 block">Delivery</span>
+                    <span className="text-sm font-extrabold text-white">
                       {bestSeller.deliveryTime} Days
                     </span>
                   </div>
-                  <div className="bg-darkBg border border-darkBg-border p-3 rounded-xl">
-                    <span className="text-[10px] text-zinc-400 block">Warranty</span>
-                    <span className="text-sm font-bold text-white tabular-nums">
+                  <div className="bg-[#0b0d19]/80 border border-darkBg-border/60 p-3 rounded-2xl">
+                    <span className="text-[10px] text-slate-400 block">Warranty</span>
+                    <span className="text-sm font-extrabold text-white">
                       {bestSeller.warrantyMonths > 0 ? `${bestSeller.warrantyMonths} Mo` : 'None'}
                     </span>
                   </div>
-                  <div className="bg-darkBg border border-darkBg-border p-3 rounded-xl">
-                    <span className="text-[10px] text-zinc-400 block">Mandatory Match</span>
-                    <span className="text-sm font-bold text-emerald-400 tabular-nums">
+                  <div className="bg-[#0b0d19]/80 border border-darkBg-border/60 p-3 rounded-2xl">
+                    <span className="text-[10px] text-slate-400 block">Mandatory Match</span>
+                    <span className="text-sm font-extrabold text-emerald-400">
                       {bestSeller.mandatoryCompliance.total > 0
                         ? `${bestSeller.mandatoryCompliance.satisfied}/${bestSeller.mandatoryCompliance.total}`
                         : '100%'}
@@ -646,46 +646,46 @@ const SellerComparisonDashboard = ({
 
             {/* Right 2x2 KPI Summary */}
             <div className="lg:col-span-5 grid grid-cols-2 gap-4">
-              <div className="bg-darkBg-card border border-darkBg-border p-5 rounded-2xl flex flex-col justify-between">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+              <div className="bg-darkBg-card border border-darkBg-border p-5 rounded-3xl flex flex-col justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Evaluated Sellers
                 </span>
-                <span className="text-3xl font-bold text-white mt-2 tabular-nums">{rankedSellers.length}</span>
-                <span className="text-[11px] text-blue-400 font-medium mt-1">
-                  Ranked across 6 factors
+                <span className="text-3xl font-extrabold text-white mt-2">{rankedSellers.length}</span>
+                <span className="text-[11px] text-indigo-300 font-semibold mt-1">
+                  Ranked by 6-factor MCDM
                 </span>
               </div>
 
-              <div className="bg-darkBg-card border border-darkBg-border p-5 rounded-2xl flex flex-col justify-between">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-                  Average Score
+              <div className="bg-darkBg-card border border-darkBg-border p-5 rounded-3xl flex flex-col justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Average ML Score
                 </span>
-                <span className="text-3xl font-bold text-white mt-2 tabular-nums">
+                <span className="text-3xl font-extrabold text-white mt-2">
                   {summary.averageScore}
                 </span>
-                <span className="text-[11px] text-zinc-400 font-medium mt-1">Out of 100 pts</span>
+                <span className="text-[11px] text-slate-400 font-semibold mt-1">Out of 100 pts</span>
               </div>
 
-              <div className="bg-darkBg-card border border-darkBg-border p-5 rounded-2xl flex flex-col justify-between">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+              <div className="bg-darkBg-card border border-darkBg-border p-5 rounded-3xl flex flex-col justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Lowest Quote
                 </span>
-                <span className="text-3xl font-bold text-emerald-400 mt-2 tabular-nums">
+                <span className="text-3xl font-extrabold text-emerald-400 mt-2">
                   ₹{(summary.lowestBidAmount || 0).toLocaleString()}
                 </span>
-                <span className="text-[11px] text-zinc-400 font-medium mt-1 tabular-nums">
+                <span className="text-[11px] text-slate-400 font-semibold mt-1">
                   Fastest: {summary.fastestDeliveryDays} day(s)
                 </span>
               </div>
 
-              <div className="bg-darkBg-card border border-darkBg-border p-5 rounded-2xl flex flex-col justify-between">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+              <div className="bg-darkBg-card border border-darkBg-border p-5 rounded-3xl flex flex-col justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   100% Spec Compliant
                 </span>
-                <span className="text-3xl font-bold text-white mt-2 tabular-nums">
+                <span className="text-3xl font-extrabold text-white mt-2">
                   {summary.compliantSellersCount}/{rankedSellers.length}
                 </span>
-                <span className="text-[11px] text-emerald-400 font-medium mt-1">
+                <span className="text-[11px] text-emerald-400 font-semibold mt-1">
                   Mandatory specs prioritized
                 </span>
               </div>
@@ -693,30 +693,30 @@ const SellerComparisonDashboard = ({
           </div>
 
           {/* Visual Analytics Charts */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Stacked Bar Chart: Weighted Score Contributions */}
-            <div className="lg:col-span-7 bg-darkBg-card border border-darkBg-border rounded-2xl p-6 space-y-4">
+            <div className="lg:col-span-7 bg-darkBg-card border border-darkBg-border rounded-3xl p-6 shadow-xl space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4 text-blue-400" />
+                  <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                    <TrendingUp className="w-4 h-4 text-indigo-300" />
                     <span>Score Breakdown by Criterion (Out of 100)</span>
                   </h3>
-                  <p className="text-[11px] text-zinc-400">
-                    Weighted points each seller earned toward their overall ranking
+                  <p className="text-[11px] text-slate-400">
+                    Exact weighted points each seller earned toward their final ML ranking
                   </p>
                 </div>
               </div>
               <div className="h-72 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={barChartData} margin={{ top: 10, right: 12, left: -12, bottom: 5 }}>
-                    <XAxis dataKey="name" stroke="#9ca3af" fontSize={11} />
-                    <YAxis domain={[0, 100]} stroke="#9ca3af" fontSize={11} />
+                    <XAxis dataKey="name" stroke="#94a3b8" fontSize={11} />
+                    <YAxis domain={[0, 100]} stroke="#94a3b8" fontSize={11} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#161920',
-                        borderColor: '#262b36',
-                        borderRadius: '10px',
+                        backgroundColor: '#0b0d19',
+                        borderColor: '#1f243d',
+                        borderRadius: '12px',
                         fontSize: '12px',
                       }}
                     />
@@ -736,22 +736,22 @@ const SellerComparisonDashboard = ({
             </div>
 
             {/* Multi-Attribute Radar Chart */}
-            <div className="lg:col-span-5 bg-darkBg-card border border-darkBg-border rounded-2xl p-6 space-y-4">
+            <div className="lg:col-span-5 bg-darkBg-card border border-darkBg-border rounded-3xl p-6 shadow-xl space-y-4">
               <div>
-                <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+                <h3 className="text-sm font-bold text-white flex items-center gap-2">
                   <Layers className="w-4 h-4 text-cyan-400" />
-                  <span>Parameter Comparison (0–100)</span>
+                  <span>Multi-Parameter Radar (0–100)</span>
                 </h3>
-                <p className="text-[11px] text-zinc-400">
-                  Comparing {sideBySideSellers.length} selected seller(s) across 6 parameters
+                <p className="text-[11px] text-slate-400">
+                  Visualizing {sideBySideSellers.length} selected seller(s) across all 6 parameters
                 </p>
               </div>
               <div className="h-72 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <RadarChart data={radarChartData}>
-                    <PolarGrid stroke="#262b36" />
+                    <PolarGrid stroke="#1f243d" />
                     <PolarAngleAxis dataKey="criterion" stroke="#cbd5e1" fontSize={11} />
-                    <PolarRadiusAxis angle={30} domain={[0, 100]} stroke="#6b7280" fontSize={10} />
+                    <PolarRadiusAxis angle={30} domain={[0, 100]} stroke="#475569" fontSize={10} />
                     {sideBySideSellers.map((s, idx) => {
                       const label = `#${s.rank} ${(
                         s.bid?.seller?.businessName ||
@@ -766,16 +766,16 @@ const SellerComparisonDashboard = ({
                           dataKey={label}
                           stroke={color}
                           fill={color}
-                          fillOpacity={0.16}
+                          fillOpacity={0.18}
                         />
                       );
                     })}
                     <Legend wrapperStyle={{ fontSize: '11px' }} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#161920',
-                        borderColor: '#262b36',
-                        borderRadius: '10px',
+                        backgroundColor: '#0b0d19',
+                        borderColor: '#1f243d',
+                        borderRadius: '12px',
                         fontSize: '12px',
                       }}
                     />
@@ -786,7 +786,7 @@ const SellerComparisonDashboard = ({
           </div>
 
           {/* Side-by-Side Seller Comparison Matrix */}
-          <div className="bg-darkBg-card border border-darkBg-border rounded-2xl p-6 space-y-5">
+          <div className="bg-darkBg-card border border-darkBg-border rounded-3xl p-6 shadow-xl space-y-5">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div>
                 <h3 className="text-base font-bold text-white flex items-center gap-2">
@@ -899,8 +899,8 @@ const SellerComparisonDashboard = ({
                     {sideBySideSellers.map((s) => (
                       <td key={s.bidId} className="py-3 px-4 space-y-1.5">
                         <div className="flex justify-between font-bold text-white">
-                          <span className="inline-flex items-center gap-1 tabular-nums">
-                            <Star className="w-3.5 h-3.5 text-amber-400 fill-current" /> {s.sellerMetrics.rating} ({s.sellerMetrics.completedOrders} orders)
+                          <span>
+                            ★ {s.sellerMetrics.rating} ({s.sellerMetrics.completedOrders} orders)
                           </span>
                           <span className="text-amber-300">{s.parameterScores.ratings}/100</span>
                         </div>
@@ -967,14 +967,14 @@ const SellerComparisonDashboard = ({
             </div>
           </div>
 
-          {/* Complete Ranked Sellers List with Score Explanations */}
-          <div className="bg-darkBg-card border border-darkBg-border rounded-2xl p-6 space-y-4">
+          {/* Complete Ranked Sellers List with Transparent Explanations */}
+          <div className="bg-darkBg-card border border-darkBg-border rounded-3xl p-6 shadow-xl space-y-4">
             <div>
-              <h3 className="text-base font-semibold text-white">
-                Seller Ranking & Explanations ({rankedSellers.length})
+              <h3 className="text-base font-bold text-white">
+                Complete ML Seller Ranking & Explanations ({rankedSellers.length})
               </h3>
-              <p className="text-xs text-zinc-400">
-                Ranked best to worst with parameter scores and score rationale.
+              <p className="text-xs text-slate-400">
+                Ranked best to worst with individual parameter scores and exact score rationale.
               </p>
             </div>
 
@@ -984,10 +984,10 @@ const SellerComparisonDashboard = ({
                 return (
                   <div
                     key={s.bidId}
-                    className={`rounded-xl border p-5 transition-colors space-y-4 ${
+                    className={`rounded-2xl border p-5 transition-all space-y-4 ${
                       s.isBestValue
-                        ? 'bg-darkBg-hover border-emerald-500/40'
-                        : 'bg-darkBg border-darkBg-border'
+                        ? 'bg-[#161936]/80 border-emerald-500/40'
+                        : 'bg-[#0b0d19]/70 border-darkBg-border'
                     }`}
                   >
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">

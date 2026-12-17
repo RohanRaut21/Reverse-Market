@@ -112,77 +112,77 @@ const BuyerDashboard = ({ onCreateRequestClick, onRequestClick, activeTab, setAc
       {/* Welcome & Action header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-white">
-            Welcome back, {user?.name || 'Buyer'}
+          <h2 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+            Welcome back, {user?.name || 'Buyer'}! 👋
           </h2>
-          <p className="text-zinc-400 text-sm mt-1">
-            Post your requirements and compare offers from verified sellers.
+          <p className="text-slate-400 text-sm mt-1">
+            Post your requirements and let verified sellers compete for your business.
           </p>
         </div>
         <button
           onClick={onCreateRequestClick}
-          className="px-4 py-2.5 bg-brand hover:bg-brand-hover text-white rounded-xl text-sm font-semibold flex items-center gap-2 shadow-sm transition-colors whitespace-nowrap"
+          className="px-5 py-3 bg-brand hover:bg-brand-hover text-white rounded-xl text-sm font-semibold flex items-center gap-2 shadow-lg shadow-brand/20 transition-all"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4.5 h-4.5" />
           <span>Post New Request</span>
         </button>
       </div>
 
       {/* Analytics Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {/* Active Requests */}
-        <div className="bg-darkBg-card border border-darkBg-border p-5 rounded-2xl flex items-center justify-between">
-          <div className="space-y-1.5">
-            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400 block">Active Requests</span>
-            <span className="text-3xl font-bold text-white tabular-nums block">{stats.active}</span>
-            <span className="text-[11px] text-emerald-400 font-medium block">{stats.active === 0 ? 'No active postings' : `${stats.active} open for bidding`}</span>
+        <div className="bg-darkBg-card border border-darkBg-border p-6 rounded-2xl flex items-center justify-between">
+          <div className="space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">Active Requests</span>
+            <span className="text-3xl font-extrabold text-white block">{stats.active}</span>
+            <span className="text-[11px] text-emerald-400 font-semibold block">• {stats.active === 0 ? 'No active postings' : `${stats.active} open for bidding`}</span>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400">
-            <FileText className="w-5 h-5" />
+          <div className="w-12 h-12 rounded-xl bg-brand/10 flex items-center justify-center text-brand">
+            <FileText className="w-6 h-6" />
           </div>
         </div>
 
         {/* Total Bids */}
-        <div className="bg-darkBg-card border border-darkBg-border p-5 rounded-2xl flex items-center justify-between">
-          <div className="space-y-1.5">
-            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400 block">Total Bids Received</span>
-            <span className="text-3xl font-bold text-white tabular-nums block">{stats.totalBids}</span>
-            <span className="text-[11px] text-sky-400 font-medium block">{requests.length === 0 ? 'No bids yet' : `Across ${requests.length} request${requests.length === 1 ? '' : 's'}`}</span>
+        <div className="bg-darkBg-card border border-darkBg-border p-6 rounded-2xl flex items-center justify-between">
+          <div className="space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">Total Bids Received</span>
+            <span className="text-3xl font-extrabold text-white block">{stats.totalBids}</span>
+            <span className="text-[11px] text-blue-400 font-semibold block">{requests.length === 0 ? 'No bids yet' : `Across ${requests.length} request${requests.length === 1 ? '' : 's'}`}</span>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-sky-500/10 flex items-center justify-center text-sky-400">
-            <Gavel className="w-5 h-5" />
+          <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400">
+            <Gavel className="w-6 h-6" />
           </div>
         </div>
 
         {/* Orders In Progress */}
-        <div className="bg-darkBg-card border border-darkBg-border p-5 rounded-2xl flex items-center justify-between">
-          <div className="space-y-1.5">
-            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400 block">Orders In Progress</span>
-            <span className="text-3xl font-bold text-white tabular-nums block">{stats.inProgress}</span>
-            <span className="text-[11px] text-amber-400 font-medium tabular-nums block">{stats.inProgress === 0 ? 'No active orders' : `Worth ₹${(stats.inProgressValue || 0).toLocaleString()}`}</span>
+        <div className="bg-darkBg-card border border-darkBg-border p-6 rounded-2xl flex items-center justify-between">
+          <div className="space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">Orders In Progress</span>
+            <span className="text-3xl font-extrabold text-white block">{stats.inProgress}</span>
+            <span className="text-[11px] text-purple-400 font-semibold block">{stats.inProgress === 0 ? 'No active orders' : `Worth ₹${(stats.inProgressValue || 0).toLocaleString()}`}</span>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-400">
-            <ShoppingBag className="w-5 h-5" />
+          <div className="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center text-brand-purple">
+            <ShoppingBag className="w-6 h-6" />
           </div>
         </div>
 
         {/* Completed Orders */}
-        <div className="bg-darkBg-card border border-darkBg-border p-5 rounded-2xl flex items-center justify-between">
-          <div className="space-y-1.5">
-            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400 block">Completed Orders</span>
-            <span className="text-3xl font-bold text-white tabular-nums block">{stats.completed}</span>
-            <span className="text-[11px] text-emerald-400 font-medium block">{stats.completed === 0 ? 'No completed orders' : `${stats.completed} fulfilled`}</span>
+        <div className="bg-darkBg-card border border-darkBg-border p-6 rounded-2xl flex items-center justify-between">
+          <div className="space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">Completed Orders</span>
+            <span className="text-3xl font-extrabold text-white block">{stats.completed}</span>
+            <span className="text-[11px] text-emerald-400 font-semibold block">{stats.completed === 0 ? 'No completed orders' : `${stats.completed} fulfilled successfully`}</span>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400">
-            <CheckCircle2 className="w-5 h-5" />
+          <div className="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+            <CheckCircle2 className="w-6 h-6" />
           </div>
         </div>
       </div>
 
       {/* Main Content Splitted Area */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Side: Requests List */}
-        <div className="lg:col-span-8 bg-darkBg-card border border-darkBg-border rounded-2xl p-6 space-y-5">
+        <div className="lg:col-span-8 bg-darkBg-card border border-darkBg-border rounded-3xl p-6 shadow-xl space-y-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <h3 className="text-lg font-bold text-white">My Requests</h3>
             
@@ -280,12 +280,12 @@ const BuyerDashboard = ({ onCreateRequestClick, onRequestClick, activeTab, setAc
         {/* Right Side: Activity Log, Notifications & Chart */}
         <div className="lg:col-span-4 space-y-6">
           {/* Recent Activity Feed */}
-          <div className="bg-darkBg-card border border-darkBg-border rounded-2xl p-6 space-y-4">
+          <div className="bg-darkBg-card border border-darkBg-border rounded-3xl p-6 shadow-xl space-y-4">
             <div className="flex justify-between items-center">
-              <h3 className="text-sm font-semibold text-white">Recent Activity</h3>
+              <h3 className="text-sm font-bold text-white">Recent Activity</h3>
               <button 
                 onClick={() => setActiveTab('notifications')}
-                className="text-xs text-blue-400 hover:text-blue-300 font-medium transition-colors"
+                className="text-[10px] text-indigo-300 hover:text-white hover:underline font-semibold transition-colors"
               >
                 View All
               </button>
@@ -315,12 +315,12 @@ const BuyerDashboard = ({ onCreateRequestClick, onRequestClick, activeTab, setAc
           </div>
 
           {/* Requests Breakdown Summary */}
-          <div className="bg-darkBg-card border border-darkBg-border rounded-2xl p-6 space-y-4">
+          <div className="bg-darkBg-card border border-darkBg-border rounded-3xl p-6 shadow-xl space-y-4">
             <div className="flex justify-between items-center">
-              <h3 className="text-sm font-semibold text-white">Requests Summary</h3>
+              <h3 className="text-sm font-bold text-white">Requests Summary</h3>
               <button 
                 onClick={() => setActiveTab('requests')}
-                className="text-xs text-blue-400 hover:text-blue-300 font-medium transition-colors"
+                className="text-[10px] text-indigo-300 hover:text-white hover:underline font-semibold transition-colors"
               >
                 View All
               </button>

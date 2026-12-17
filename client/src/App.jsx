@@ -537,8 +537,8 @@ function AppContent() {
                 </button>
               </div>
 
-              {/* BuyerDashboard view */}
-              <div className="bg-darkBg-card border border-darkBg-border rounded-2xl p-6">
+              {/* Just load BuyerDashboard table view but stretched */}
+              <div className="bg-darkBg-card border border-darkBg-border rounded-3xl p-6 shadow-xl">
                 <BuyerDashboard 
                   onCreateRequestClick={() => setIsCreateModalOpen(true)} 
                   onRequestClick={(req) => {
@@ -660,30 +660,30 @@ function AppContent() {
               </div>
 
               {receivedBidsLoading ? (
-                <div className="bg-darkBg-card border border-darkBg-border p-12 rounded-2xl text-center text-zinc-500 text-xs flex flex-col items-center gap-3">
-                  <div className="w-7 h-7 border-3 border-brand border-t-transparent rounded-full animate-spin"></div>
+                <div className="bg-darkBg-card border border-darkBg-border p-12 rounded-3xl text-center text-slate-500 text-xs flex flex-col items-center gap-3 shadow-xl">
+                  <div className="w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
                   <span>Loading received bids...</span>
                 </div>
               ) : receivedBids.length === 0 ? (
-                <div className="bg-darkBg-card border border-darkBg-border p-12 rounded-2xl text-center text-zinc-500 text-xs flex flex-col items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
-                    <Gavel className="w-6 h-6" />
+                <div className="bg-darkBg-card border border-darkBg-border p-12 rounded-3xl text-center text-slate-500 text-xs flex flex-col items-center gap-4 shadow-xl">
+                  <div className="w-14 h-14 rounded-2xl bg-brand/10 border border-brand/20 flex items-center justify-center text-brand">
+                    <Gavel className="w-7 h-7" />
                   </div>
                   <div className="space-y-1 max-w-md">
-                    <h3 className="text-base font-semibold text-white">No Bids Received Yet</h3>
-                    <p className="text-zinc-400 text-xs leading-relaxed">
-                      You haven't received any bids on your active requests yet. As soon as sellers submit proposals, they will appear here with price offers and match scores.
+                    <h3 className="text-base font-bold text-white">No Bids Received Yet</h3>
+                    <p className="text-slate-400 text-xs leading-relaxed">
+                      You haven't received any bids on your active requests yet. As soon as sellers submit proposals, they will appear here with price offers and quality match scores.
                     </p>
                   </div>
                   <button
                     onClick={() => setActiveTab('requests')}
-                    className="px-5 py-2.5 bg-brand hover:bg-brand-hover text-white text-xs font-semibold rounded-xl transition-colors"
+                    className="px-5 py-2.5 bg-brand hover:bg-brand-hover text-white text-xs font-bold rounded-xl transition-all shadow-md shadow-brand/20"
                   >
                     View My Requests
                   </button>
                 </div>
               ) : filteredReceivedBids.length === 0 ? (
-                <div className="bg-darkBg-card border border-darkBg-border p-12 rounded-2xl text-center text-zinc-500 text-xs">
+                <div className="bg-darkBg-card border border-darkBg-border p-12 rounded-3xl text-center text-slate-500 text-xs shadow-xl">
                   No {receivedBidsFilter.toLowerCase()} bids found.
                 </div>
               ) : (
@@ -703,7 +703,7 @@ function AppContent() {
                     return (
                       <div 
                         key={bid._id}
-                        className="bg-darkBg-card border border-darkBg-border rounded-2xl p-6 space-y-4 hover:border-brand/40 transition-colors duration-200"
+                        className="bg-darkBg-card border border-darkBg-border rounded-3xl p-6 shadow-xl space-y-4 hover:border-brand/30 transition-all duration-200"
                       >
                         {/* Top: Seller Info + Target Request Header */}
                         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-darkBg-border/40">
@@ -756,54 +756,54 @@ function AppContent() {
                         {/* Middle: Details Grid */}
                         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
                           {/* Price Offer & Savings */}
-                          <div className="md:col-span-3 bg-darkBg p-3.5 rounded-xl border border-darkBg-border space-y-1">
-                            <span className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider block">Price Offer</span>
-                            <span className="text-xl font-bold text-white tabular-nums block">₹{bid.bidAmount.toLocaleString()}</span>
+                          <div className="md:col-span-3 bg-[#0b0d19] p-3.5 rounded-2xl border border-darkBg-border/50 space-y-1">
+                            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Price Offer</span>
+                            <span className="text-xl font-extrabold text-white block">₹{bid.bidAmount.toLocaleString()}</span>
                             {bid.request?.budget && (
-                              <span className={`text-[10px] font-medium tabular-nums block ${isBelowBudget ? 'text-emerald-400' : 'text-zinc-400'}`}>
+                              <span className={`text-[10px] font-semibold block ${isBelowBudget ? 'text-emerald-400' : 'text-slate-400'}`}>
                                 {isBelowBudget ? `₹${diffAmount.toLocaleString()} below budget` : `Budget: ₹${bid.request.budget.toLocaleString()}`}
                               </span>
                             )}
                           </div>
 
                           {/* Quality Match Score */}
-                          <div className="md:col-span-3 bg-darkBg p-3.5 rounded-xl border border-darkBg-border space-y-1">
-                            <span className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider block">Quality Match</span>
+                          <div className="md:col-span-3 bg-[#0b0d19] p-3.5 rounded-2xl border border-darkBg-border/50 space-y-1">
+                            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Quality Match (QARM)</span>
                             <div className="flex items-center gap-1.5">
-                              <span className={`text-xs px-2.5 py-1 rounded-lg font-bold border inline-flex items-center gap-1 tabular-nums ${scoreBadgeColor}`}>
-                                <Star className="w-3 h-3 fill-current" /> {score}% Match
+                              <span className={`text-xs px-2.5 py-1 rounded-lg font-extrabold border ${scoreBadgeColor}`}>
+                                ⭐ {score}% Match
                               </span>
                             </div>
-                            <span className="text-[10px] text-zinc-400 block mt-0.5">
+                            <span className="text-[10px] text-slate-400 block mt-0.5">
                               {score >= 90 ? 'High Specification Match' : score >= 70 ? 'Good Match' : 'Partial Match'}
                             </span>
                           </div>
 
                           {/* Delivery timeline */}
-                          <div className="md:col-span-2 bg-darkBg p-3.5 rounded-xl border border-darkBg-border space-y-1">
-                            <span className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider block">Delivery</span>
-                            <span className="text-sm font-bold text-white block flex items-center gap-1 tabular-nums">
-                              <Clock className="w-3.5 h-3.5 text-blue-400" />
+                          <div className="md:col-span-2 bg-[#0b0d19] p-3.5 rounded-2xl border border-darkBg-border/50 space-y-1">
+                            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Delivery</span>
+                            <span className="text-sm font-bold text-white block flex items-center gap-1">
+                              <Clock className="w-3.5 h-3.5 text-brand" />
                               {bid.deliveryTime} Days
                             </span>
-                            <span className="text-[10px] text-zinc-500 block">Est. Turnaround</span>
+                            <span className="text-[10px] text-slate-500 block">Fast Turnaround</span>
                           </div>
 
                           {/* Proposal Message & Chips */}
-                          <div className="md:col-span-4 bg-darkBg p-3.5 rounded-xl border border-darkBg-border space-y-2">
-                            <span className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider block">Proposal Details</span>
-                            <p className="text-xs text-zinc-300 line-clamp-2 italic">
-                              "{bid.proposalMessage || 'I am ready to fulfill this requirement with guaranteed quality.'}"
+                          <div className="md:col-span-4 bg-[#0b0d19] p-3.5 rounded-2xl border border-darkBg-border/50 space-y-2">
+                            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Proposal Details</span>
+                            <p className="text-xs text-slate-300 line-clamp-2 italic">
+                              "{bid.proposalMessage || 'I am ready to fulfill this requirement with top quality guarantee.'}"
                             </p>
                             <div className="flex flex-wrap gap-1.5 pt-1">
                               {bid.specsCompliance && bid.specsCompliance.length > 0 && (
-                                <span className="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-300 border border-rose-500/20 font-semibold tabular-nums">
-                                  {bid.specsCompliance.filter(c => c.satisfied).length}/{bid.specsCompliance.length} Mandatory Met
+                                <span className="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-300 border border-rose-500/20 font-bold">
+                                  ✓ {bid.specsCompliance.filter(c => c.satisfied).length}/{bid.specsCompliance.length} Mandatory Met
                                 </span>
                               )}
                               {bid.preferredOffered && bid.preferredOffered.length > 0 && (
-                                <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 font-semibold tabular-nums">
-                                  {bid.preferredOffered.filter(p => p.included).length} Perks Included
+                                <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 font-bold">
+                                  ★ {bid.preferredOffered.filter(p => p.included).length} Perks Included
                                 </span>
                               )}
                             </div>
@@ -946,7 +946,7 @@ function AppContent() {
                         ? 'bg-brand/5 border-brand/20' 
                         : 'bg-darkBg-card border-darkBg-border hover:bg-darkBg-hover/30'
                     }`}>
-                      <div className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${notif.unread ? 'bg-blue-400' : 'bg-zinc-600'}`}></div>
+                      <div className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${notif.unread ? 'bg-brand animate-pulse' : 'bg-slate-600'}`}></div>
                       <div className="flex-1 space-y-1">
                         <h4 className="text-xs font-bold text-white">{notif.title}</h4>
                         <p className="text-xs text-slate-400 leading-relaxed">{notif.desc}</p>
@@ -976,33 +976,33 @@ function AppContent() {
               </div>
 
               {receivedBidsLoading ? (
-                <div className="bg-darkBg-card border border-darkBg-border p-12 rounded-2xl text-center text-zinc-500 text-xs flex flex-col items-center gap-3">
-                  <div className="w-7 h-7 border-3 border-brand border-t-transparent rounded-full animate-spin"></div>
+                <div className="bg-darkBg-card border border-darkBg-border p-12 rounded-3xl text-center text-slate-500 text-xs flex flex-col items-center gap-3 shadow-xl">
+                  <div className="w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
                   <span>Loading orders...</span>
                 </div>
               ) : acceptedBidsOrders.length === 0 ? (
-                <div className="bg-darkBg-card border border-darkBg-border p-12 rounded-2xl text-center text-zinc-500 text-xs flex flex-col items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
-                    <ShoppingBag className="w-6 h-6" />
+                <div className="bg-darkBg-card border border-darkBg-border p-12 rounded-3xl text-center text-slate-500 text-xs flex flex-col items-center gap-4 shadow-xl">
+                  <div className="w-14 h-14 rounded-2xl bg-brand/10 border border-brand/20 flex items-center justify-center text-brand">
+                    <ShoppingBag className="w-7 h-7" />
                   </div>
                   <div className="space-y-1 max-w-md">
-                    <h3 className="text-base font-semibold text-white">No Orders Placed Yet</h3>
-                    <p className="text-zinc-400 text-xs leading-relaxed">
-                      You haven't accepted any seller proposals yet. When you accept a bid on a posted request, it will appear here with order tracking.
+                    <h3 className="text-base font-bold text-white">No Orders Placed Yet</h3>
+                    <p className="text-slate-400 text-xs leading-relaxed">
+                      You haven't accepted any seller proposals yet. When you accept a bid on your posted requests, it will become an active order and appear here with milestone tracking.
                     </p>
                   </div>
                   <button
                     onClick={() => setActiveTab('receivedBids')}
-                    className="px-5 py-2.5 bg-brand hover:bg-brand-hover text-white text-xs font-semibold rounded-xl transition-colors"
+                    className="px-5 py-2.5 bg-brand hover:bg-brand-hover text-white text-xs font-bold rounded-xl transition-all shadow-md shadow-brand/20"
                   >
                     Review Received Bids
                   </button>
                 </div>
               ) : (
-                <div className="bg-darkBg-card border border-darkBg-border rounded-2xl overflow-hidden">
+                <div className="bg-darkBg-card border border-darkBg-border rounded-3xl overflow-hidden shadow-xl">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="border-b border-darkBg-border bg-darkBg text-zinc-400 font-semibold uppercase tracking-wider">
+                      <tr className="border-b border-darkBg-border bg-[#0b0d19]/40 text-slate-400 font-bold uppercase tracking-wider">
                         <th className="p-4">Item Details</th>
                         <th className="p-4">Seller Partner</th>
                         <th className="p-4 text-right">Escrow Amount</th>
@@ -1103,7 +1103,7 @@ function AppContent() {
                 </div>
               </div>
 
-              <div className="bg-darkBg-card border border-darkBg-border rounded-2xl p-6 space-y-4">
+              <div className="bg-darkBg-card border border-darkBg-border rounded-3xl p-6 shadow-xl space-y-4">
                 <h3 className="text-sm font-bold text-white">Payment Transactions Log</h3>
                 {acceptedBidsOrders.length === 0 ? (
                   <div className="py-10 text-center text-slate-500 text-xs">
@@ -1157,9 +1157,8 @@ function AppContent() {
                   <span className="text-xs text-slate-400 font-bold uppercase block tracking-wider">Your Buyer Rating</span>
                   <div className="flex items-center gap-1.5 pt-1">
                     <span className="text-3xl font-extrabold text-white">{user?.rating ? user.rating.toFixed(1) : '5.0'}</span>
-                    <span className="flex items-center text-amber-400 font-semibold bg-amber-500/10 px-2 py-0.5 rounded text-xs gap-1">
-                      <Star className="w-3.5 h-3.5 fill-current" />
-                      <span>Rated</span>
+                    <span className="flex items-center text-yellow-400 font-bold bg-yellow-500/10 px-2 py-0.5 rounded text-xs gap-0.5">
+                      <Star className="w-3 h-3 fill-current" /> ★★★★★
                     </span>
                   </div>
                 </div>
@@ -1179,44 +1178,44 @@ function AppContent() {
                 <p className="text-slate-400 text-sm mt-1">Manage details about your buyer profile and options.</p>
               </div>
 
-              <div className="bg-darkBg-card border border-darkBg-border rounded-2xl p-7">
+              <div className="bg-darkBg-card border border-darkBg-border rounded-3xl p-8 shadow-xl">
                 {settingsSuccess && <div className="mb-4 p-3.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-xl text-xs">{settingsSuccess}</div>}
                 {settingsError && <div className="mb-4 p-3.5 bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl text-xs">{settingsError}</div>}
                 
                 <form onSubmit={handleUpdateProfile} className="space-y-4">
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-zinc-400">Full Name</label>
+                    <label className="text-xs font-bold text-slate-400">Full Name</label>
                     <input 
                       type="text" 
                       required
                       value={settingsName}
                       onChange={(e) => setSettingsName(e.target.value)}
-                      className="w-full px-4 py-3 bg-darkBg border border-darkBg-border rounded-xl text-sm focus:outline-none focus:border-brand text-white"
+                      className="w-full px-4 py-3 bg-[#0b0d19] border border-darkBg-border rounded-xl text-sm focus:outline-none focus:border-brand text-white"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-zinc-400">Email Address</label>
+                    <label className="text-xs font-bold text-slate-400">Email Address</label>
                     <input 
                       type="email" 
                       required
                       value={settingsEmail}
                       onChange={(e) => setSettingsEmail(e.target.value)}
-                      className="w-full px-4 py-3 bg-darkBg border border-darkBg-border rounded-xl text-sm focus:outline-none focus:border-brand text-white"
+                      className="w-full px-4 py-3 bg-[#0b0d19] border border-darkBg-border rounded-xl text-sm focus:outline-none focus:border-brand text-white"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-zinc-400">Phone Number</label>
+                    <label className="text-xs font-bold text-slate-400">Phone Number</label>
                     <input 
                       type="tel"
                       value={settingsPhone}
                       onChange={(e) => setSettingsPhone(e.target.value)}
-                      className="w-full px-4 py-3 bg-darkBg border border-darkBg-border rounded-xl text-sm focus:outline-none focus:border-brand text-white"
+                      className="w-full px-4 py-3 bg-[#0b0d19] border border-darkBg-border rounded-xl text-sm focus:outline-none focus:border-brand text-white"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-zinc-400">Membership Tier</label>
-                    <div className="w-full px-4 py-3 bg-darkBg border border-darkBg-border rounded-xl text-sm text-zinc-200 font-semibold uppercase tracking-wider flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-blue-500"></span>
+                    <label className="text-xs font-bold text-slate-400">Membership Tier</label>
+                    <div className="w-full px-4 py-3 bg-[#0b0d19] border border-darkBg-border rounded-xl text-sm text-slate-300 font-bold uppercase tracking-wider flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
                       {settingsTier} MEMBER
                     </div>
                   </div>
@@ -1264,21 +1263,21 @@ function AppContent() {
                   ← Back to Browse Feed
                 </button>
 
-                <div className="bg-darkBg-card border border-darkBg-border rounded-2xl p-7 space-y-6">
+                <div className="bg-darkBg-card border border-darkBg-border rounded-3xl p-8 space-y-6 shadow-xl">
                   <div className="flex justify-between items-start">
-                    <span className="text-[10px] bg-brand/10 text-blue-400 px-2 py-0.5 rounded-full border border-brand/20 font-semibold uppercase">{currentCompareRequest.category}</span>
-                    <span className="text-[10px] text-zinc-500 uppercase tracking-wider font-semibold">Active Bidding</span>
+                    <span className="text-[10px] bg-brand/10 text-brand px-2 py-0.5 rounded-full border border-brand/20 font-bold uppercase">{currentCompareRequest.category}</span>
+                    <span className="text-[10px] text-slate-500 uppercase tracking-wider font-bold">Active Bidding</span>
                   </div>
 
                   <h3 className="text-xl font-bold text-white">{currentCompareRequest.title}</h3>
                   
-                  <div className="bg-darkBg p-4 rounded-xl border border-darkBg-border text-xs text-zinc-400 leading-relaxed">
+                  <div className="bg-[#0b0d19] p-4 rounded-xl border border-darkBg-border/50 text-xs text-slate-400 leading-relaxed">
                     {currentCompareRequest.description}
                   </div>
 
                   {/* Quality Specifications Display */}
                   {((currentCompareRequest.mandatorySpecs && currentCompareRequest.mandatorySpecs.length > 0) || (currentCompareRequest.preferredSpecs && currentCompareRequest.preferredSpecs.length > 0)) && (
-                    <div className="bg-darkBg p-4 rounded-xl border border-darkBg-border space-y-3">
+                    <div className="bg-[#0b0d19] p-4 rounded-xl border border-darkBg-border/50 space-y-3">
                       <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
                         Quality-Aware Criteria (QARM)
                       </span>
@@ -1391,7 +1390,7 @@ function AppContent() {
               </div>
 
               {/* List */}
-              <div className="bg-darkBg-card border border-darkBg-border rounded-2xl p-6 space-y-6">
+              <div className="bg-darkBg-card border border-darkBg-border rounded-3xl p-6 shadow-xl space-y-6">
                 <div className="divide-y divide-darkBg-border">
                   {browseLoading ? (
                     <div className="py-12 text-center text-slate-500 text-xs">Loading available opportunities...</div>
@@ -1469,7 +1468,7 @@ function AppContent() {
               </div>
 
               {/* Grid or table listing */}
-              <div className="bg-darkBg-card border border-darkBg-border rounded-2xl p-6">
+              <div className="bg-darkBg-card border border-darkBg-border rounded-3xl p-6 shadow-xl">
                 {myBidsLoading ? (
                   <div className="py-12 text-center text-slate-500 text-xs">Loading proposal entries...</div>
                 ) : filteredBids.length === 0 ? (
@@ -1572,17 +1571,17 @@ function AppContent() {
               </div>
 
               {myBidsLoading ? (
-                <div className="bg-darkBg-card border border-darkBg-border p-12 rounded-2xl text-center text-zinc-500 text-xs flex flex-col items-center gap-3">
-                  <div className="w-7 h-7 border-3 border-brand border-t-transparent rounded-full animate-spin"></div>
+                <div className="bg-darkBg-card border border-darkBg-border p-12 rounded-3xl text-center text-slate-500 text-xs flex flex-col items-center gap-3">
+                  <div className="w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
                   <span>Loading accepted orders...</span>
                 </div>
               ) : wonBids.length === 0 ? (
-                <div className="bg-darkBg-card border border-darkBg-border p-12 rounded-2xl text-center text-zinc-500 text-xs flex flex-col items-center gap-3">
-                  <ShoppingBag className="w-10 h-10 text-zinc-600" />
-                  <span>No won orders yet. Keep bidding on open requests to win contracts.</span>
+                <div className="bg-darkBg-card border border-darkBg-border p-12 rounded-3xl text-center text-slate-500 text-xs flex flex-col items-center gap-3">
+                  <ShoppingBag className="w-10 h-10 text-slate-600" />
+                  <span>No won orders yet. Keep bidding and competing on active requests to win contracts!</span>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {wonBids.map((bid) => {
                     const req = bid.request;
                     if (!req) return null;
@@ -1590,38 +1589,38 @@ function AppContent() {
                     return (
                       <div 
                         key={bid._id} 
-                        className="bg-darkBg-card border border-darkBg-border hover:border-brand/40 rounded-2xl p-6 flex flex-col justify-between transition-colors duration-200 group relative overflow-hidden"
+                        className="bg-darkBg-card border border-darkBg-border hover:border-brand/40 rounded-3xl p-6 shadow-xl flex flex-col justify-between hover:scale-[1.02] transition-all duration-300 group relative overflow-hidden"
                       >
-                        {/* Top Status Accent */}
-                        <div className={`absolute top-0 left-0 right-0 h-1 ${
-                          isOrderCompleted ? 'bg-emerald-500' : 'bg-brand'
+                        {/* Top Decorative bar */}
+                        <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${
+                          isOrderCompleted ? 'from-emerald-500 to-green-400' : 'from-blue-500 to-brand'
                         }`}></div>
 
                         <div className="space-y-4">
                           <div className="flex justify-between items-start">
-                            <span className={`text-[10px] px-2.5 py-1 rounded-full font-semibold uppercase tracking-wider border ${
+                            <span className={`text-[10px] px-2.5 py-1 rounded-full font-bold uppercase tracking-wider border ${
                               isOrderCompleted
                                 ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
                                 : 'bg-blue-500/10 text-blue-400 border-blue-500/20'
                             }`}>
-                              {isOrderCompleted ? 'Completed' : 'Active Order'}
+                              {isOrderCompleted ? 'Completed ✓' : 'Active Order'}
                             </span>
-                            <span className="text-[11px] text-zinc-500 font-medium flex items-center gap-1 tabular-nums">
+                            <span className="text-[11px] text-slate-500 font-semibold flex items-center gap-1">
                               <Calendar className="w-3.5 h-3.5" />
                               {new Date(bid.createdAt).toLocaleDateString()}
                             </span>
                           </div>
 
                           <div>
-                            <h4 className="font-semibold text-white text-base group-hover:text-blue-400 transition-colors line-clamp-1">{req.title}</h4>
-                            <p className="text-xs text-zinc-400 mt-1 line-clamp-2">{req.description}</p>
+                            <h4 className="font-bold text-white text-base group-hover:text-brand transition-colors line-clamp-1">{req.title}</h4>
+                            <p className="text-xs text-slate-400 mt-1 line-clamp-2">{req.description}</p>
                           </div>
 
                           {/* Client details card */}
-                          <div className="bg-darkBg p-3 rounded-xl border border-darkBg-border">
+                          <div className="bg-[#0b0d19] p-3 rounded-2xl border border-darkBg-border/50">
                             <div className="min-w-0">
-                              <span className="text-xs font-semibold text-white block truncate">{req.buyer?.name}</span>
-                              <span className="text-[10px] text-zinc-500 block truncate">{req.buyer?.email}</span>
+                              <span className="text-xs font-bold text-white block truncate">{req.buyer?.name}</span>
+                              <span className="text-[10px] text-slate-500 block truncate">{req.buyer?.email}</span>
                             </div>
                           </div>
 
@@ -1709,7 +1708,7 @@ function AppContent() {
                         ? 'bg-brand/5 border-brand/20' 
                         : 'bg-darkBg-card border-darkBg-border hover:bg-darkBg-hover/30'
                     }`}>
-                      <div className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${notif.unread ? 'bg-blue-400' : 'bg-zinc-600'}`}></div>
+                      <div className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${notif.unread ? 'bg-brand animate-pulse' : 'bg-slate-600'}`}></div>
                       <div className="flex-1 space-y-1">
                         <h4 className="text-xs font-bold text-white">{notif.title}</h4>
                         <p className="text-xs text-slate-400 leading-relaxed">{notif.desc}</p>
@@ -1730,54 +1729,54 @@ function AppContent() {
                 <p className="text-slate-400 text-sm mt-1">Configure your corporate credentials and tier details.</p>
               </div>
 
-              <div className="bg-darkBg-card border border-darkBg-border rounded-2xl p-7">
+              <div className="bg-darkBg-card border border-darkBg-border rounded-3xl p-8 shadow-xl">
                 {settingsSuccess && <div className="mb-4 p-3.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-xl text-xs">{settingsSuccess}</div>}
                 {settingsError && <div className="mb-4 p-3.5 bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl text-xs">{settingsError}</div>}
                 
                 <form onSubmit={handleUpdateProfile} className="space-y-4">
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-zinc-400">Full Name</label>
+                    <label className="text-xs font-bold text-slate-400">Full Name</label>
                     <input 
                       type="text" 
                       required
                       value={settingsName}
                       onChange={(e) => setSettingsName(e.target.value)}
-                      className="w-full px-4 py-3 bg-darkBg border border-darkBg-border rounded-xl text-sm focus:outline-none focus:border-brand text-white"
+                      className="w-full px-4 py-3 bg-[#0b0d19] border border-darkBg-border rounded-xl text-sm focus:outline-none focus:border-brand text-white"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-zinc-400">Business / Company Name</label>
+                    <label className="text-xs font-bold text-slate-400">Business / Company Name</label>
                     <input 
                       type="text" 
                       required
                       value={settingsBusinessName}
                       onChange={(e) => setSettingsBusinessName(e.target.value)}
-                      className="w-full px-4 py-3 bg-darkBg border border-darkBg-border rounded-xl text-sm focus:outline-none focus:border-brand text-white"
+                      className="w-full px-4 py-3 bg-[#0b0d19] border border-darkBg-border rounded-xl text-sm focus:outline-none focus:border-brand text-white"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-zinc-400">Email Address</label>
+                    <label className="text-xs font-bold text-slate-400">Email Address</label>
                     <input 
                       type="email" 
                       required
                       value={settingsEmail}
                       onChange={(e) => setSettingsEmail(e.target.value)}
-                      className="w-full px-4 py-3 bg-darkBg border border-darkBg-border rounded-xl text-sm focus:outline-none focus:border-brand text-white"
+                      className="w-full px-4 py-3 bg-[#0b0d19] border border-darkBg-border rounded-xl text-sm focus:outline-none focus:border-brand text-white"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-zinc-400">Phone Number</label>
+                    <label className="text-xs font-bold text-slate-400">Phone Number</label>
                     <input 
                       type="tel"
                       value={settingsPhone}
                       onChange={(e) => setSettingsPhone(e.target.value)}
-                      className="w-full px-4 py-3 bg-darkBg border border-darkBg-border rounded-xl text-sm focus:outline-none focus:border-brand text-white"
+                      className="w-full px-4 py-3 bg-[#0b0d19] border border-darkBg-border rounded-xl text-sm focus:outline-none focus:border-brand text-white"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-zinc-400">Business Tier</label>
-                    <div className="w-full px-4 py-3 bg-darkBg border border-darkBg-border rounded-xl text-sm text-zinc-200 font-semibold uppercase tracking-wider flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <label className="text-xs font-bold text-slate-400">Business Tier</label>
+                    <div className="w-full px-4 py-3 bg-[#0b0d19] border border-darkBg-border rounded-xl text-sm text-slate-300 font-bold uppercase tracking-wider flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
                       {settingsTier} ACCOUNT
                     </div>
                   </div>

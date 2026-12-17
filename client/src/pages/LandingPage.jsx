@@ -237,10 +237,10 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
     <div className="min-h-screen bg-darkBg text-white overflow-x-hidden font-sans">
       {/* Header / Navbar */}
       <nav
-        className={`fixed top-0 left-0 right-0 z-50 backdrop-blur-md border-b transition-colors duration-200 ${
+        className={`fixed top-0 left-0 right-0 z-50 backdrop-blur-md border-b transition-all duration-300 ${
           scrollY > 20
-            ? 'bg-darkBg/95 border-darkBg-border shadow-lg shadow-black/25'
-            : 'bg-darkBg/85 border-darkBg-border/60'
+            ? 'bg-[#0b0d19]/95 border-darkBg-border/80 shadow-xl shadow-black/30'
+            : 'bg-[#0b0d19]/80 border-darkBg-border/40'
         }`}
       >
         <div className="h-20 max-w-7xl mx-auto px-6 flex items-center justify-between">
@@ -318,7 +318,7 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
         {/* Scroll progress bar */}
         <div className="h-[2px] w-full bg-transparent overflow-hidden">
           <div
-            className="h-full bg-brand transition-[width] duration-75 ease-out"
+            className="h-full bg-gradient-to-r from-brand via-purple-400 to-brand-blue transition-[width] duration-75 ease-out"
             style={{ width: `${scrollProgress}%` }}
           />
         </div>
@@ -328,126 +328,136 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
       <header id="home" className="max-w-7xl mx-auto px-6 pt-32 pb-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center scroll-mt-24">
         {/* Left Column Hero Copy */}
         <div className="lg:col-span-6 space-y-6">
-          <div className="animate-hero-enter inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-darkBg-card border border-darkBg-border text-xs font-semibold text-zinc-300">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-            Buyer-first marketplace
+          <div className="animate-hero-enter inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand/10 border border-brand/20 text-xs font-bold text-brand">
+            <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse"></span>
+            Buyer Driven. Sellers Compete. You Win.
           </div>
           
           <h1
-            className="animate-hero-enter text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.12] text-white"
+            className="animate-hero-enter text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.15]"
             style={{ animationDelay: '90ms' }}
           >
-            You request.<br />
-            <span className="text-blue-400">
-              Sellers compete.
+            You Request.<br />
+            <span className="bg-gradient-to-r from-brand via-purple-400 to-brand-blue bg-clip-text text-transparent">
+              Sellers Compete.
             </span><br />
-            You choose.
+            You Win.
           </h1>
           
           <p
-            className="animate-hero-enter text-zinc-400 text-base lg:text-lg max-w-lg leading-relaxed"
+            className="animate-hero-enter text-slate-400 text-base lg:text-lg max-w-lg leading-relaxed"
             style={{ animationDelay: '180ms' }}
           >
-            Stop scrolling through dozens of listings. Post your budget, specs, and timeline—then compare structured quotes from verified sellers side by side.
+            Post what you need, receive competitive offers from verified sellers, compare and choose the best.
           </p>
 
           <div
-            className="animate-hero-enter flex flex-col sm:flex-row items-center gap-3.5 pt-2"
+            className="animate-hero-enter flex flex-col sm:flex-row items-center gap-4 pt-4"
             style={{ animationDelay: '260ms' }}
           >
             <button 
               onClick={user ? () => onGoToDashboard('Buyer') : onLoginClick}
-              className="w-full sm:w-auto px-5 py-3.5 bg-brand hover:bg-brand-hover text-white rounded-xl font-semibold flex items-center justify-between sm:justify-center gap-6 transition-colors group"
+              className="w-full sm:w-auto px-6 py-4 bg-brand hover:bg-brand-hover text-white rounded-2xl font-bold flex items-center justify-between sm:justify-center gap-8 shadow-lg shadow-brand/20 transition-all group"
             >
               <div className="text-left">
-                <span className="block text-[11px] text-blue-100 font-medium">For Buyers</span>
-                <span className="text-sm font-bold text-white">Post a Request</span>
+                <span className="block text-xs text-cyan-200 font-bold tracking-wider uppercase">I'm a Buyer</span>
+                <span className="text-sm text-white">Post a Request</span>
               </div>
-              <ArrowRight className="w-4 h-4 text-white group-hover:translate-x-0.5 transition-transform shrink-0" />
+              <div className="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center group-hover:translate-x-1 transition-transform shrink-0">
+                <ArrowRight className="w-4 h-4 text-white" />
+              </div>
             </button>
 
             <button 
               onClick={user ? () => onGoToDashboard('Seller') : onLoginClick}
-              className="w-full sm:w-auto px-5 py-3.5 bg-darkBg-card hover:bg-darkBg-hover border border-darkBg-border text-white rounded-xl font-semibold flex items-center justify-between sm:justify-center gap-6 transition-colors group"
+              className="w-full sm:w-auto px-6 py-4 bg-darkBg-card hover:bg-darkBg-hover border border-darkBg-border hover:border-brand/40 text-white rounded-2xl font-bold flex items-center justify-between sm:justify-center gap-8 transition-all group"
             >
               <div className="text-left">
-                <span className="block text-[11px] text-zinc-400 font-medium">For Sellers</span>
-                <span className="text-sm font-bold text-white">Browse & Bid</span>
+                <span className="block text-xs text-slate-300 font-bold tracking-wider uppercase">I'm a Seller</span>
+                <span className="text-sm text-white">Start Bidding</span>
               </div>
-              <ArrowRight className="w-4 h-4 text-zinc-300 group-hover:translate-x-0.5 transition-transform shrink-0" />
+              <div className="w-8 h-8 rounded-xl bg-white/5 border border-darkBg-border flex items-center justify-center group-hover:translate-x-1 transition-transform shrink-0">
+                <ArrowRight className="w-4 h-4 text-white" />
+              </div>
             </button>
           </div>
 
           {/* Micro badges */}
           <div
-            className="animate-hero-enter flex flex-wrap gap-x-6 gap-y-2 pt-4 text-xs text-zinc-400 font-medium"
+            className="animate-hero-enter flex flex-wrap gap-x-6 gap-y-2 pt-6 text-xs text-slate-400 font-semibold"
             style={{ animationDelay: '340ms' }}
           >
-            <span className="flex items-center gap-1.5"><CheckCircle className="w-4 h-4 text-emerald-400" /> Free to post</span>
-            <span className="flex items-center gap-1.5"><ShieldCheck className="w-4 h-4 text-blue-400" /> Verified sellers</span>
-            <span className="flex items-center gap-1.5"><Lock className="w-4 h-4 text-zinc-300" /> Escrow protected</span>
+            <span className="flex items-center gap-1.5"><CheckCircle className="w-4 h-4 text-brand-blue" /> 100% Free to Post</span>
+            <span className="flex items-center gap-1.5"><ShieldCheck className="w-4 h-4 text-brand-blue" /> Verified Sellers</span>
+            <span className="flex items-center gap-1.5"><Lock className="w-4 h-4 text-brand-blue" /> Secure & Safe</span>
           </div>
         </div>
 
-        {/* Right Column Hero Illustration & Offer Previews */}
+        {/* Right Column Bidding Status Illustration & Floating UI Cards */}
         <div
-          className="animate-hero-enter lg:col-span-6 flex justify-center items-center relative h-[430px] mt-8 lg:mt-0"
+          className="animate-hero-enter lg:col-span-6 flex justify-center items-center relative h-[450px] mt-8 lg:mt-0"
           style={{ animationDelay: '160ms' }}
         >
+          {/* Background lights */}
+          <div
+            className="absolute w-[300px] h-[300px] bg-brand/10 rounded-full blur-3xl -z-10 transition-transform duration-150 ease-out"
+            style={{ transform: `translate3d(0, ${Math.min(scrollY * 0.08, 40)}px, 0)` }}
+          ></div>
+          
           {/* Main Illustration Card */}
           <div
-            className="relative w-full max-w-[440px] aspect-[4/3] rounded-2xl overflow-hidden border border-darkBg-border bg-darkBg-card shadow-xl p-1 transition-colors duration-300"
-            style={{ transform: `translate3d(0, ${Math.min(scrollY * 0.04, 20)}px, 0)` }}
+            className="relative w-full max-w-[440px] aspect-[4/3] rounded-3xl overflow-hidden border border-brand/20 bg-darkBg-card shadow-2xl shadow-brand/5 p-1 transition-all hover:border-brand/40 duration-500 group"
+            style={{ transform: `translate3d(0, ${Math.min(scrollY * 0.04, 24)}px, 0)` }}
           >
             <img 
               src={heroImage} 
-              alt="ReverseMarket workspace" 
-              className="w-full h-full object-cover rounded-xl"
+              alt="ReverseMarket illustration" 
+              className="w-full h-full object-cover rounded-[22px] group-hover:scale-[1.01] transition-transform duration-700"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-darkBg/60 via-transparent to-transparent pointer-events-none rounded-xl"></div>
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0b0d19]/70 via-transparent to-transparent pointer-events-none rounded-[22px]"></div>
           </div>
 
-          {/* Floating Card 1: Top Ranked Offer */}
+          {/* Floating Card 1: Best Offer */}
           <div
-            className="absolute -top-4 -left-4 sm:-left-6 transition-transform duration-150 ease-out"
-            style={{ transform: `translate3d(0, ${-Math.min(scrollY * 0.06, 28)}px, 0)` }}
+            className="absolute -top-6 -left-8 transition-transform duration-150 ease-out"
+            style={{ transform: `translate3d(0, ${-Math.min(scrollY * 0.08, 36)}px, 0)` }}
           >
-            <div className="animate-float-slow bg-darkBg-card/95 backdrop-blur-md p-3.5 rounded-xl border border-emerald-500/35 shadow-xl flex flex-col w-44">
-              <span className="text-[10px] text-emerald-400 font-semibold">Best Value Offer</span>
-              <span className="text-sm font-bold text-white mt-0.5 tabular-nums">₹10,800</span>
-              <div className="flex items-center justify-between mt-1.5 border-t border-darkBg-border pt-1.5">
-                <span className="text-[10px] text-zinc-400 font-medium">Shree Traders</span>
-                <span className="text-[10px] text-amber-400 font-semibold">4.9</span>
+            <div className="animate-float-slow bg-[#121426]/95 backdrop-blur-md p-3.5 rounded-2xl border border-brand/35 shadow-2xl flex flex-col w-44 transition-all hover:scale-105 hover:-translate-y-1 duration-300">
+              <span className="text-[10px] text-yellow-400 font-bold flex items-center gap-1">🏆 Best Offer</span>
+              <span className="text-sm font-bold text-white mt-1">₹10,800</span>
+              <div className="flex items-center justify-between mt-1.5 border-t border-darkBg-border/40 pt-1.5">
+                <span className="text-[10px] text-slate-400 font-medium">Shree Traders</span>
+                <span className="text-[9px] bg-emerald-500/10 text-emerald-400 px-1 rounded font-bold">★ 4.9</span>
               </div>
             </div>
           </div>
 
           {/* Floating Card 2: Active Request */}
           <div
-            className="absolute -bottom-4 -right-2 sm:-right-4 transition-transform duration-150 ease-out"
-            style={{ transform: `translate3d(0, ${Math.min(scrollY * 0.07, 30)}px, 0)` }}
+            className="absolute -bottom-6 -right-6 transition-transform duration-150 ease-out"
+            style={{ transform: `translate3d(0, ${Math.min(scrollY * 0.09, 40)}px, 0)` }}
           >
-            <div className="animate-float-medium bg-darkBg-card/95 backdrop-blur-md p-3.5 rounded-xl border border-darkBg-border shadow-xl flex flex-col w-48">
-              <span className="text-[10px] text-zinc-400 font-medium">Active Request</span>
+            <div className="animate-float-medium bg-[#121426]/95 backdrop-blur-md p-3.5 rounded-2xl border border-darkBg-border shadow-2xl flex flex-col w-48 transition-all hover:scale-105 hover:translate-y-1 duration-300">
+              <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Active Request</span>
               <span className="text-xs font-bold text-white mt-0.5">Wireless Headphones</span>
-              <div className="flex justify-between items-center text-[10px] text-zinc-400 mt-2 border-t border-darkBg-border pt-1.5">
-                <span>Budget: <strong className="text-white font-semibold">₹10k</strong></span>
-                <span className="text-emerald-400 font-semibold">Open</span>
+              <div className="flex justify-between items-center text-[10px] text-slate-400 mt-2 border-t border-darkBg-border/40 pt-1.5">
+                <span>Budget: <strong className="text-white font-medium">₹10k</strong></span>
+                <span className="text-brand font-bold bg-brand/10 px-1.5 py-0.5 rounded text-[8px]">Active</span>
               </div>
             </div>
           </div>
 
-          {/* Floating Card 3: Competing Quote */}
+          {/* Floating Card 3: Offer Received */}
           <div
-            className="hidden sm:block absolute top-1/4 -right-8 transition-transform duration-150 ease-out"
-            style={{ transform: `translate3d(0, ${-Math.min(scrollY * 0.04, 18)}px, 0)` }}
+            className="absolute top-1/4 -right-12 transition-transform duration-150 ease-out"
+            style={{ transform: `translate3d(0, ${-Math.min(scrollY * 0.05, 24)}px, 0)` }}
           >
-            <div className="animate-float-delayed bg-darkBg-card/95 backdrop-blur-md p-3.5 rounded-xl border border-darkBg-border shadow-xl flex flex-col w-40">
-              <span className="text-[10px] text-zinc-400 font-medium">New Quote</span>
-              <span className="text-sm font-bold text-white mt-0.5 tabular-nums">₹9,450</span>
-              <div className="flex items-center justify-between mt-1.5 border-t border-darkBg-border pt-1.5">
-                <span className="text-[10px] text-zinc-400">Global Supplies</span>
-                <span className="text-[10px] text-zinc-300 font-semibold">4.6</span>
+            <div className="animate-float-delayed bg-[#121426]/95 backdrop-blur-md p-3.5 rounded-2xl border border-darkBg-border shadow-2xl flex flex-col w-40 transition-all hover:scale-105 duration-300">
+              <span className="text-[10px] text-slate-400 font-semibold">Offer Received</span>
+              <span className="text-sm font-bold text-white mt-0.5">₹9,450</span>
+              <div className="flex items-center justify-between mt-1.5 border-t border-darkBg-border/40 pt-1.5">
+                <span className="text-[10px] text-slate-300">Global Supplies</span>
+                <span className="text-[9px] bg-brand text-white px-1.5 py-0.5 rounded font-bold">★ 4.6</span>
               </div>
             </div>
           </div>
@@ -457,37 +467,34 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
       {/* Search and Categories Bar */}
       <section id="find-deals" className="max-w-7xl mx-auto px-6 pb-24 scroll-mt-24">
         <RevealOnScroll variant="scale-in">
-          <div className="bg-darkBg-card border border-darkBg-border rounded-2xl p-6 sm:p-8 shadow-lg space-y-6">
-          <div className="space-y-1">
-            <h3 className="text-lg font-bold text-white">Find What You Need</h3>
-            <p className="text-xs text-zinc-400">Search live Amazon.in products and import specifications straight into a buyer request.</p>
-          </div>
+          <div className="bg-[#121426] border border-darkBg-border rounded-3xl p-8 shadow-xl space-y-6">
+          <h3 className="text-lg font-bold text-white">Find What You Need</h3>
           
           {/* Main Search Panel */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
             <div className="md:col-span-9 relative">
-              <Search className="w-5 h-5 text-zinc-400 absolute left-4 top-1/2 -translate-y-1/2" />
+              <Search className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
               <input 
                 type="text" 
                 value={searchQuery}
                 onChange={(e) => handleSearchInputChange(e.target.value)}
                 onKeyDown={handleSearchKeyPress}
                 placeholder="Type a product name (e.g. laptop, phone, chair, shirt)..." 
-                className="w-full pl-12 pr-4 py-3.5 bg-darkBg border border-darkBg-border rounded-xl focus:outline-none focus:border-brand text-sm text-white placeholder-zinc-500"
+                className="w-full pl-12 pr-4 py-4 bg-[#0b0d19] border border-darkBg-border rounded-2xl focus:outline-none focus:border-brand text-sm text-white placeholder-slate-500"
               />
             </div>
 
             <button 
               onClick={() => performSearch(searchQuery)}
               disabled={searchLoading}
-              className="md:col-span-3 py-3.5 px-4 bg-brand hover:bg-brand-hover disabled:opacity-60 text-white font-semibold rounded-xl transition-colors whitespace-nowrap"
+              className="md:col-span-3 py-4 px-4 bg-brand hover:bg-brand-hover disabled:opacity-60 text-white font-bold rounded-2xl transition-all shadow-md shadow-brand/20 whitespace-nowrap"
             >
               {searchLoading ? 'Searching...' : 'Search Products'}
             </button>
           </div>
 
           {/* Category Grid */}
-          <div className="flex flex-wrap gap-2.5 pt-1">
+          <div className="flex flex-wrap gap-3 pt-2">
             {categories.map((cat, idx) => {
               const Icon = cat.icon;
               const isSelected = activeCategory === cat.name;
@@ -495,13 +502,13 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
                 <button 
                   key={idx}
                   onClick={() => handleCategoryClick(cat.name)}
-                  className={`flex items-center gap-2 px-4 py-2.5 border rounded-xl text-xs font-medium transition-colors whitespace-nowrap ${
+                  className={`flex items-center gap-2.5 px-5 py-3 border rounded-2xl text-xs font-semibold hover:-translate-y-0.5 transition-all whitespace-nowrap ${
                     isSelected
                       ? 'bg-brand/15 border-brand text-white'
-                      : 'bg-darkBg hover:bg-darkBg-hover border-darkBg-border text-zinc-300 hover:text-white'
+                      : 'bg-[#0b0d19] hover:bg-darkBg-hover border-darkBg-border hover:border-brand/40 text-slate-200 hover:text-white'
                   }`}
                 >
-                  <Icon className="w-4 h-4 text-blue-400 shrink-0" />
+                  <Icon className="w-4 h-4 text-indigo-300 shrink-0" />
                   <span>{cat.name}</span>
                 </button>
               );
@@ -569,28 +576,33 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
                 {amazonProducts.map((prod) => (
                   <div 
                     key={prod.id} 
-                    className="bg-darkBg border border-darkBg-border hover:border-zinc-600 rounded-xl overflow-hidden transition-colors flex flex-col h-full group"
+                    className="bg-[#0b0d19] border border-darkBg-border hover:border-brand/40 rounded-2xl overflow-hidden hover:scale-[1.02] transition-all duration-300 flex flex-col h-full group shadow-md"
                   >
                     {/* Product Image */}
-                    <div className="relative aspect-video w-full overflow-hidden bg-white p-2.5">
+                    <div className="relative aspect-video w-full overflow-hidden bg-white/95 p-2">
                       <img 
                         src={prod.image} 
                         alt={prod.title} 
-                        className="w-full h-full object-contain"
+                        className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
                       />
                       <div className="absolute top-2 left-2 flex flex-col gap-1">
-                        <span className="text-[9px] bg-zinc-900/85 text-amber-300 px-1.5 py-0.5 rounded font-semibold">
+                        <span className="text-[9px] bg-[#000]/70 text-amber-400 border border-amber-500/30 px-1.5 py-0.5 rounded font-extrabold uppercase">
                           Amazon
                         </span>
+                        {prod.rating >= 4.5 && (
+                          <span className="text-[9px] bg-brand text-white px-1.5 py-0.5 rounded font-bold">
+                            Top Choice
+                          </span>
+                        )}
                       </div>
                     </div>
 
                     {/* Product Details */}
                     <div className="p-4 flex flex-col flex-1 space-y-2">
-                      <span className="text-[10px] text-zinc-400 font-medium">
+                      <span className="text-[9px] text-slate-500 font-bold uppercase tracking-wider">
                         {prod.category}
                       </span>
-                      <h5 className="text-xs font-semibold text-white leading-snug line-clamp-2 min-h-[2.4rem]">
+                      <h5 className="text-xs font-bold text-white leading-snug line-clamp-2 min-h-[2.5rem] group-hover:text-brand transition-colors">
                         {prod.title}
                       </h5>
 
@@ -603,46 +615,46 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
                               className={`w-3 h-3 ${
                                 i < Math.floor(prod.rating) 
                                   ? 'text-amber-400 fill-amber-400' 
-                                  : 'text-zinc-700'
+                                  : 'text-slate-600'
                               }`} 
                             />
                           ))}
                         </div>
-                        <span className="text-[10px] text-zinc-300 font-semibold ml-1">
+                        <span className="text-[10px] text-slate-300 font-bold ml-1">
                           {prod.rating}
                         </span>
-                        <span className="text-[10px] text-zinc-500">
+                        <span className="text-[9px] text-slate-500">
                           ({(prod.reviews ?? 0).toLocaleString()})
                         </span>
                       </div>
 
                       {/* Pricing */}
-                      <div className="flex items-baseline gap-2 pt-1 tabular-nums">
-                        <span className="text-sm font-bold text-white">
+                      <div className="flex items-baseline gap-1.5 pt-1">
+                        <span className="text-sm font-extrabold text-white">
                           {prod.price}
                         </span>
-                        <span className="text-[10px] text-zinc-500 line-through">
+                        <span className="text-[10px] text-slate-500 line-through">
                           {prod.originalPrice}
                         </span>
                       </div>
                     </div>
 
                     {/* Actions */}
-                    <div className="grid grid-cols-2 gap-2 p-3 border-t border-darkBg-border bg-darkBg-card/40">
+                    <div className="grid grid-cols-2 gap-1.5 p-3 border-t border-darkBg-border/40 bg-darkBg/10">
                       <a 
                         href={prod.amazonUrl} 
                         target="_blank" 
                         rel="noopener noreferrer"
-                        className="py-2 px-2 bg-darkBg-card hover:bg-darkBg-hover border border-darkBg-border text-[11px] font-medium text-zinc-200 hover:text-white rounded-lg flex items-center justify-center gap-1 transition-colors whitespace-nowrap"
+                        className="py-2 px-2 bg-darkBg hover:bg-darkBg-hover border border-darkBg-border text-[10px] font-semibold text-slate-200 hover:text-white rounded-lg flex items-center justify-center gap-1 transition-all whitespace-nowrap"
                       >
-                        <span>View</span>
+                        <span>View Details</span>
                         <ExternalLink className="w-2.5 h-2.5 shrink-0" />
                       </a>
                       <button 
                         onClick={() => handleImportProduct(prod)}
-                        className="py-2 px-2 bg-brand hover:bg-brand-hover text-white text-[11px] font-semibold rounded-lg transition-colors whitespace-nowrap"
+                        className="py-2 px-2 bg-brand hover:bg-brand-hover text-white text-[10px] font-bold rounded-lg transition-all shadow-sm whitespace-nowrap"
                       >
-                        Request Quotes
+                        Import & Request
                       </button>
                     </div>
                   </div>
@@ -655,30 +667,25 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
       </section>
 
       {/* Why Choose ReverseMarket */}
-      <section id="features" className="bg-darkBg-card/50 border-y border-darkBg-border py-20 px-6 scroll-mt-24">
-        <div className="max-w-7xl mx-auto space-y-12">
+      <section id="features" className="bg-[#121426]/50 border-y border-darkBg-border py-20 px-6 scroll-mt-24">
+        <div className="max-w-7xl mx-auto space-y-16">
           <RevealOnScroll variant="fade-up">
-            <div className="text-center space-y-2">
-              <h2 className="text-3xl lg:text-4xl font-bold tracking-tight text-white">
-                How ReverseMarket works for you
-              </h2>
-              <p className="text-sm text-zinc-400 max-w-xl mx-auto">
-                Designed around real buying decisions rather than endless product browsing.
-              </p>
-            </div>
+            <h2 className="text-3xl lg:text-4xl font-extrabold text-center tracking-tight">
+              Why Choose Reverse Market?
+            </h2>
           </RevealOnScroll>
 
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
             {features.map((feat, idx) => {
               const Icon = feat.icon;
               return (
-                <RevealOnScroll key={idx} variant="fade-up" delay={idx * 70} className="h-full">
-                  <div className="h-full bg-darkBg-card border border-darkBg-border p-5 rounded-xl space-y-3 hover:border-zinc-600 transition-colors">
-                    <div className="w-9 h-9 rounded-lg bg-brand/15 border border-brand/25 flex items-center justify-center">
-                      <Icon className="w-4.5 h-4.5 text-blue-400" />
+                <RevealOnScroll key={idx} variant="fade-up" delay={idx * 90} className="h-full">
+                  <div className="h-full bg-[#121426] border border-darkBg-border p-6 rounded-2xl space-y-4 hover:border-brand/40 hover:-translate-y-1.5 hover:shadow-lg hover:shadow-brand/10 transition-all duration-300">
+                    <div className="w-10 h-10 rounded-xl bg-brand/10 border border-brand/20 flex items-center justify-center">
+                      <Icon className="w-5 h-5 text-brand" />
                     </div>
                     <h4 className="text-sm font-bold text-white">{feat.title}</h4>
-                    <p className="text-xs text-zinc-400 leading-relaxed">{feat.desc}</p>
+                    <p className="text-xs text-slate-400 leading-relaxed">{feat.desc}</p>
                   </div>
                 </RevealOnScroll>
               );
@@ -691,32 +698,32 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
       <section id="about" className="max-w-7xl mx-auto px-6 py-24 scroll-mt-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           {/* Left: About Text */}
-          <RevealOnScroll variant="fade-right" className="lg:col-span-7 space-y-5">
-            <span className="text-xs text-blue-400 font-semibold inline-block">
+          <RevealOnScroll variant="fade-right" className="lg:col-span-7 space-y-6">
+            <span className="text-[10px] bg-brand/10 text-brand border border-brand/20 px-3 py-1 rounded-full font-bold uppercase tracking-wider inline-block">
               About ReverseMarket
             </span>
-            <h2 className="text-3xl lg:text-4xl font-bold text-white tracking-tight leading-tight">
-              Built so buyers set the terms, not the other way around.
+            <h2 className="text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-tight">
+              Empowering Buyers, Connecting Sellers.
             </h2>
-            <p className="text-zinc-400 text-sm leading-relaxed">
-              Traditional marketplaces force buyers to dig through hundreds of listings and guess which seller will actually honor specs, delivery dates, and warranty. ReverseMarket flips that workflow: you post your exact requirements once, and verified sellers compete with transparent offers.
+            <p className="text-slate-400 text-sm leading-relaxed">
+              ReverseMarket was founded with a single mission: to reverse the traditional buyer-seller dynamic. Instead of buyers searching endlessly for products and comparing prices, we enable buyers to state their requirements clearly and let verified sellers compete for their business.
             </p>
-            <p className="text-zinc-400 text-sm leading-relaxed">
-              Every bid is scored side by side on mandatory specs, price, delivery timeline, and warranty—with escrow protection holding funds until your order is delivered.
+            <p className="text-slate-400 text-sm leading-relaxed">
+              Our platform ensures absolute transparency, competitive pricing, and secure escrow protections so that every transaction is reliable, safe, and mutually beneficial.
             </p>
           </RevealOnScroll>
 
           {/* Right: Key Pillars / Values */}
-          <div className="lg:col-span-5 space-y-3.5">
+          <div className="lg:col-span-5 space-y-4">
             {[
-              { title: 'Clear requirements upfront', desc: 'Separate must-have specs from nice-to-have perks so sellers quote accurately.' },
-              { title: 'Side-by-side comparison', desc: 'Compare price, delivery speed, warranty, and seller history in one view.' },
-              { title: 'Protected escrow workflow', desc: 'Payment stays secured in escrow until you confirm the order is fulfilled.' }
+              { title: 'Our Vision', desc: 'To build the most trusted and efficient buyer-driven procurement engine globally.' },
+              { title: 'Our Mission', desc: 'To lower procurement costs for buyers while creating direct sales channels for sellers.' },
+              { title: 'Core Values', desc: 'Transparency, security, seller verification, and buyer-first empowerment.' }
             ].map((pillar, idx) => (
-              <RevealOnScroll key={idx} variant="fade-left" delay={idx * 90}>
-                <div className="bg-darkBg-card border border-darkBg-border p-5 rounded-xl space-y-1.5 hover:border-zinc-600 transition-colors">
-                  <h4 className="text-xs font-bold text-white">{pillar.title}</h4>
-                  <p className="text-xs text-zinc-400 leading-relaxed">{pillar.desc}</p>
+              <RevealOnScroll key={idx} variant="fade-left" delay={idx * 110}>
+                <div className="bg-[#121426] border border-darkBg-border p-5 rounded-2xl space-y-1.5 hover:border-brand/40 hover:-translate-x-1 transition-all duration-300">
+                  <h4 className="text-xs font-bold text-white uppercase tracking-wider">{pillar.title}</h4>
+                  <p className="text-xs text-slate-400 leading-relaxed">{pillar.desc}</p>
                 </div>
               </RevealOnScroll>
             ))}
@@ -725,25 +732,29 @@ const LandingPage = ({ onLoginClick, user, onGoToDashboard }) => {
       </section>
 
       {/* Footer */}
-      <RevealOnScroll as="footer" variant="fade-up" className="border-t border-darkBg-border py-8 bg-darkBg text-center text-xs text-zinc-500">
+      <RevealOnScroll as="footer" variant="fade-up" className="border-t border-darkBg-border/40 py-8 bg-[#0b0d19] text-center text-xs text-slate-500">
         <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-1.5">
             <span className="font-bold text-white">ReverseMarket</span>
-            <span>© 2026</span>
+            <span>© 2026. All rights reserved.</span>
           </div>
           <div className="flex gap-6">
-            <a href="#" className="hover:text-zinc-200 transition-colors">Privacy</a>
-            <a href="#" className="hover:text-zinc-200 transition-colors">Terms</a>
-            <a href="#" className="hover:text-zinc-200 transition-colors">Support</a>
+            <a href="#" className="hover:text-white">Privacy Policy</a>
+            <a href="#" className="hover:text-white">Terms of Service</a>
+            <a href="#" className="hover:text-white">Support Help</a>
           </div>
         </div>
       </RevealOnScroll>
 
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-darkBg-card border border-darkBg-border text-white p-4 rounded-xl shadow-2xl flex items-center gap-3">
-          <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
-          <p className="text-xs font-medium">{toastMessage}</p>
+        <div className="fixed bottom-6 right-6 z-50 bg-[#121426] border-2 border-brand/50 text-white p-4 rounded-2xl shadow-2xl flex items-center gap-3 animate-slideIn">
+          <div className="w-8 h-8 rounded-full bg-brand/10 border border-brand/20 flex items-center justify-center">
+            <CheckCircle className="w-4 h-4 text-brand" />
+          </div>
+          <div>
+            <p className="text-xs font-bold">{toastMessage}</p>
+          </div>
         </div>
       )}
     </div>

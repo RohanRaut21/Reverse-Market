@@ -19,13 +19,13 @@ import {
 } from 'lucide-react';
 
 const Sidebar = ({ activeTab, setActiveTab, onLogoClick, messageCount = 0, notificationCount = 0, receivedBidsCount = 0 }) => {
-  const { activeRole, logout, toggleActiveRole } = useAuth();
+  const { activeRole, logout, user, toggleActiveRole } = useAuth();
 
   const buyerMenu = [
     { id: 'dashboard', name: 'Dashboard', icon: LayoutDashboard },
     { id: 'requests', name: 'My Requests', icon: FileText },
     { id: 'receivedBids', name: 'Received Bids', icon: Gavel, badge: receivedBidsCount > 0 ? receivedBidsCount : undefined },
-    { id: 'sellerComparison', name: 'Seller Comparison', icon: Sparkles },
+    { id: 'sellerComparison', name: 'ML Seller Compare', icon: Sparkles },
     { id: 'messages', name: 'Messages', icon: MessageSquare, badge: messageCount },
     { id: 'notifications', name: 'Notifications', icon: Bell, badge: notificationCount },
     { id: 'orders', name: 'My Orders', icon: ShoppingBag },
@@ -51,13 +51,13 @@ const Sidebar = ({ activeTab, setActiveTab, onLogoClick, messageCount = 0, notif
   return (
     <aside className="w-64 bg-darkBg-card border-r border-darkBg-border flex flex-col justify-between h-screen sticky top-0">
       {/* Brand Header */}
-      <div className="h-16 px-6 border-b border-darkBg-border flex items-center">
-        <div className="flex items-center gap-2.5 cursor-pointer" onClick={onLogoClick || (() => setActiveTab('dashboard'))}>
-          <div className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center font-bold text-white text-base">
+      <div className="p-6 border-b border-darkBg-border">
+        <div className="flex items-center gap-2 cursor-pointer" onClick={onLogoClick || (() => setActiveTab('dashboard'))}>
+          <div className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center font-bold text-white text-lg">
             R
           </div>
-          <span className="text-lg font-bold tracking-tight text-white flex items-center">
-            Reverse<span className="text-blue-400">Market</span>
+          <span className="text-xl font-bold tracking-tight text-white flex items-center">
+            Reverse<span className="text-brand">Market</span>
           </span>
         </div>
       </div>
@@ -97,13 +97,13 @@ const Sidebar = ({ activeTab, setActiveTab, onLogoClick, messageCount = 0, notif
       <div className="p-4 border-t border-darkBg-border space-y-3">
         <button
           onClick={toggleActiveRole}
-          className={`w-full py-2.5 px-3 border rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap ${
+          className={`w-full py-2.5 px-3 border rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 transition-all shadow-md whitespace-nowrap ${
             activeRole === 'Buyer'
-              ? 'bg-brand/15 hover:bg-brand/25 border-brand/35 text-blue-200 hover:text-white'
-              : 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/35 text-emerald-200 hover:text-white'
+              ? 'bg-brand/15 hover:bg-brand/25 border-brand/40 text-indigo-200 hover:text-white shadow-brand/5'
+              : 'bg-blue-500/15 hover:bg-blue-500/25 border-blue-500/40 text-blue-300 hover:text-white shadow-blue-500/5'
           }`}
         >
-          <span>Switch to {activeRole === 'Buyer' ? 'Seller' : 'Buyer'} View</span>
+          <span>Switch to {activeRole === 'Buyer' ? 'Seller' : 'Buyer'} Console</span>
           <ArrowRight className="w-3.5 h-3.5 shrink-0" />
         </button>
 

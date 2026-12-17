@@ -94,20 +94,20 @@ const BidComparisonView = ({ request, onBack, onChatClick, onViewOrders, onBidSt
       {/* Main Grid: Request Detail + Bid Matrix */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Side: Request Summary Card */}
-        <div className="lg:col-span-4 bg-darkBg-card border border-darkBg-border rounded-2xl p-6 space-y-5">
+        <div className="lg:col-span-4 bg-darkBg-card border border-darkBg-border rounded-3xl p-6 shadow-xl space-y-6">
           <div className="space-y-4">
             <div className="flex justify-between items-start">
-              <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold bg-brand/10 text-blue-400 border border-brand/20`}>
+              <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold bg-brand/10 text-brand border border-brand/20`}>
                 {request.category}
               </span>
-              <span className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider">
+              <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
                 {request.status}
               </span>
             </div>
             
             <h3 className="text-xl font-bold text-white">{request.title}</h3>
             
-            <p className="text-xs text-zinc-400 leading-relaxed bg-darkBg p-4 rounded-xl border border-darkBg-border">
+            <p className="text-xs text-slate-400 leading-relaxed bg-[#0b0d19] p-4 rounded-2xl border border-darkBg-border/50">
               {request.description}
             </p>
           </div>
@@ -141,8 +141,8 @@ const BidComparisonView = ({ request, onBack, onChatClick, onViewOrders, onBidSt
               </span>
               <div className="space-y-1">
                 {request.mandatorySpecs.map((spec, i) => (
-                  <div key={i} className="text-[11px] text-zinc-300 bg-darkBg border border-rose-500/20 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
-                    <span className="text-rose-400 font-bold">-</span>
+                  <div key={i} className="text-[11px] text-slate-300 bg-[#0b0d19] border border-rose-500/20 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
+                    <span className="text-rose-400 font-bold">•</span>
                     <span>{spec}</span>
                   </div>
                 ))}
@@ -158,8 +158,8 @@ const BidComparisonView = ({ request, onBack, onChatClick, onViewOrders, onBidSt
               </span>
               <div className="space-y-1">
                 {request.preferredSpecs.map((spec, i) => (
-                  <div key={i} className="text-[11px] text-zinc-300 bg-darkBg border border-emerald-500/20 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
-                    <span className="text-emerald-400 font-bold">+</span>
+                  <div key={i} className="text-[11px] text-slate-300 bg-[#0b0d19] border border-emerald-500/20 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
+                    <span className="text-emerald-400 font-bold">★</span>
                     <span>{spec}</span>
                   </div>
                 ))}
@@ -190,23 +190,23 @@ const BidComparisonView = ({ request, onBack, onChatClick, onViewOrders, onBidSt
         </div>
 
         {/* Right Side: Bid Comparison Grid Matrix */}
-        <div className="lg:col-span-8 bg-darkBg-card border border-darkBg-border rounded-2xl p-6 space-y-6">
+        <div className="lg:col-span-8 bg-darkBg-card border border-darkBg-border rounded-3xl p-6 shadow-xl space-y-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div>
               <h3 className="text-lg font-bold text-white">Compare Bids - {request.title}</h3>
-              <p className="text-xs text-zinc-400 mt-1">Compare price, delivery timeline, and specification match score.</p>
+              <p className="text-xs text-slate-400 mt-1">Multi-attribute evaluation: compare price, delivery, and quality compliance score.</p>
             </div>
 
             {/* Sort Filter Selector */}
             <div className="flex items-center gap-2 text-xs">
-              <span className="text-zinc-500 font-medium">Sort by:</span>
+              <span className="text-slate-500 font-semibold">Sort by:</span>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="px-2.5 py-1.5 bg-darkBg border border-darkBg-border rounded-xl text-xs text-zinc-200 font-medium focus:outline-none focus:border-brand"
+                className="px-2.5 py-1.5 bg-[#0b0d19] border border-darkBg-border rounded-xl text-xs text-slate-300 font-semibold focus:outline-none focus:border-brand"
               >
                 <option value="price">Lowest Price</option>
-                <option value="quality">Quality Match Score</option>
+                <option value="quality">⭐ Quality Match Score</option>
                 <option value="delivery">Fastest Delivery</option>
               </select>
             </div>
@@ -322,8 +322,8 @@ const BidComparisonView = ({ request, onBack, onChatClick, onViewOrders, onBidSt
                         {/* Quality Match Score */}
                         <td className="py-4 px-3 text-center">
                           <div className="inline-flex flex-col items-center">
-                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border tabular-nums ${scoreBadgeColor}`}>
-                              {score}% Match
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${scoreBadgeColor}`}>
+                              ⭐ {score}% Match
                             </span>
                             {totalMandatoryCount > 0 && (
                               <span className="text-[9px] text-slate-500 mt-0.5">
@@ -431,7 +431,7 @@ const BidComparisonView = ({ request, onBack, onChatClick, onViewOrders, onBidSt
           )}
 
           {/* Quick status alert info */}
-          <div className="border border-darkBg-border bg-darkBg p-4 rounded-xl flex items-start gap-3 text-zinc-400 text-xs leading-relaxed">
+          <div className="border border-darkBg-border/60 bg-[#0b0d19] p-4 rounded-2xl flex items-start gap-3 text-slate-400 text-xs leading-relaxed">
             <AlertCircle className="w-4.5 h-4.5 text-brand flex-shrink-0 mt-0.5" />
             <div>
               <p>

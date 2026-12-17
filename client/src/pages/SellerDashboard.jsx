@@ -158,93 +158,93 @@ const SellerDashboard = ({
     <div className="p-8 space-y-8 max-w-7xl mx-auto">
       {/* Header Copy */}
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-white">
-          Welcome back, {user?.name || "Seller"}
+        <h2 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+          Welcome back, {user?.name || "Seller"}! 👋
         </h2>
-        <p className="text-zinc-400 text-sm mt-1">
-          Browse active buyer requests and manage your quotes.
+        <p className="text-slate-400 text-sm mt-1">
+          Find new opportunities and grow your business.
         </p>
       </div>
 
       {/* Analytics Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {/* Total Bids */}
-        <div className="bg-darkBg-card border border-darkBg-border p-5 rounded-xl flex items-center justify-between">
-          <div className="space-y-1.5">
-            <span className="text-xs font-medium text-zinc-400 block">
+        <div className="bg-darkBg-card border border-darkBg-border p-6 rounded-2xl flex items-center justify-between">
+          <div className="space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">
               Total Bids
             </span>
-            <span className="text-2xl font-bold text-white block tabular-nums">
+            <span className="text-3xl font-extrabold text-white block">
               {stats.totalBids}
             </span>
-            <span className="text-[11px] text-emerald-400 font-medium block">
-              {stats.totalBids === 0 ? 'No bids placed' : `${stats.totalBids} proposal${stats.totalBids === 1 ? '' : 's'} submitted`}
+            <span className="text-[11px] text-emerald-400 font-semibold block">
+              • {stats.totalBids === 0 ? 'No bids placed' : `${stats.totalBids} proposal${stats.totalBids === 1 ? '' : 's'} submitted`}
             </span>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-brand/15 flex items-center justify-center text-blue-400">
-            <Gavel className="w-5 h-5" />
+          <div className="w-12 h-12 rounded-xl bg-brand/10 flex items-center justify-center text-brand">
+            <Gavel className="w-6 h-6" />
           </div>
         </div>
 
         {/* Bids in Progress */}
-        <div className="bg-darkBg-card border border-darkBg-border p-5 rounded-xl flex items-center justify-between">
-          <div className="space-y-1.5">
-            <span className="text-xs font-medium text-zinc-400 block">
+        <div className="bg-darkBg-card border border-darkBg-border p-6 rounded-2xl flex items-center justify-between">
+          <div className="space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">
               Bids in Progress
             </span>
-            <span className="text-2xl font-bold text-white block tabular-nums">
+            <span className="text-3xl font-extrabold text-white block">
               {stats.inProgress}
             </span>
-            <span className="text-[11px] text-zinc-400 font-medium block">
-              {stats.shortlistedCount > 0 ? `${stats.shortlistedCount} shortlisted` : stats.inProgress === 0 ? 'No pending bids' : `${stats.inProgress} active quote${stats.inProgress === 1 ? '' : 's'}`}
+            <span className="text-[11px] text-blue-400 font-semibold block">
+              • {stats.shortlistedCount > 0 ? `${stats.shortlistedCount} shortlisted` : stats.inProgress === 0 ? 'No pending bids' : `${stats.inProgress} active quote${stats.inProgress === 1 ? '' : 's'}`}
             </span>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-sky-500/15 flex items-center justify-center text-sky-400">
-            <Clock className="w-5 h-5" />
+          <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400">
+            <Clock className="w-6 h-6" />
           </div>
         </div>
 
         {/* Orders Won */}
-        <div className="bg-darkBg-card border border-darkBg-border p-5 rounded-xl flex items-center justify-between">
-          <div className="space-y-1.5">
-            <span className="text-xs font-medium text-zinc-400 block">
+        <div className="bg-darkBg-card border border-darkBg-border p-6 rounded-2xl flex items-center justify-between">
+          <div className="space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">
               Orders Won
             </span>
-            <span className="text-2xl font-bold text-white block tabular-nums">
+            <span className="text-3xl font-extrabold text-white block">
               {stats.ordersWon}
             </span>
-            <span className="text-[11px] text-zinc-400 font-medium block">
-              {stats.ordersWon === 0 ? 'No contracts won yet' : `Worth ₹${stats.totalContractValue.toLocaleString()}`}
+            <span className="text-[11px] text-purple-400 font-semibold block">
+              • {stats.ordersWon === 0 ? 'No contracts won yet' : `Worth ₹${stats.totalContractValue.toLocaleString()}`}
             </span>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-amber-500/15 flex items-center justify-center text-amber-400">
-            <ShoppingBag className="w-5 h-5" />
+          <div className="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center text-brand-purple">
+            <ShoppingBag className="w-6 h-6" />
           </div>
         </div>
 
         {/* Completed Orders */}
-        <div className="bg-darkBg-card border border-darkBg-border p-5 rounded-xl flex items-center justify-between">
-          <div className="space-y-1.5">
-            <span className="text-xs font-medium text-zinc-400 block">
+        <div className="bg-darkBg-card border border-darkBg-border p-6 rounded-2xl flex items-center justify-between">
+          <div className="space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">
               Completed Orders
             </span>
-            <span className="text-2xl font-bold text-white block tabular-nums">
+            <span className="text-3xl font-extrabold text-white block">
               {stats.completedOrders}
             </span>
-            <span className="text-[11px] text-emerald-400 font-medium block">
-              {stats.completedOrders === 0 ? 'No completed projects' : `${stats.completedOrders} fulfilled contract${stats.completedOrders === 1 ? '' : 's'}`}
+            <span className="text-[11px] text-emerald-400 font-semibold block">
+              • {stats.completedOrders === 0 ? 'No completed projects' : `${stats.completedOrders} fulfilled contract${stats.completedOrders === 1 ? '' : 's'}`}
             </span>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-emerald-500/15 flex items-center justify-center text-emerald-400">
-            <CheckCircle2 className="w-5 h-5" />
+          <div className="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+            <CheckCircle2 className="w-6 h-6" />
           </div>
         </div>
       </div>
 
       {/* Main split dashboard content */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Side: Available Buyer Requests feed */}
-        <div className="lg:col-span-8 bg-darkBg-card border border-darkBg-border rounded-2xl p-6 space-y-5">
+        <div className="lg:col-span-8 bg-darkBg-card border border-darkBg-border rounded-3xl p-6 shadow-xl space-y-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <h3 className="text-lg font-bold text-white">
               Latest Buyer Requests
@@ -407,12 +407,12 @@ const SellerDashboard = ({
         {/* Right Side: Activity Log, My Bids Summary & Quick Actions */}
         <div className="lg:col-span-4 space-y-6">
           {/* Recent Activity */}
-          <div className="bg-darkBg-card border border-darkBg-border rounded-2xl p-6 space-y-4">
+          <div className="bg-darkBg-card border border-darkBg-border rounded-3xl p-6 shadow-xl space-y-4">
             <div className="flex justify-between items-center">
               <h3 className="text-sm font-bold text-white">Recent Activity</h3>
               <button
                 onClick={() => setActiveTab('notifications')}
-                className="text-xs text-blue-400 hover:text-white hover:underline font-medium transition-colors"
+                className="text-[10px] text-indigo-300 hover:text-white hover:underline font-semibold transition-colors"
               >
                 View All
               </button>
@@ -442,12 +442,12 @@ const SellerDashboard = ({
           </div>
 
           {/* My Bids Summary checklist */}
-          <div className="bg-darkBg-card border border-darkBg-border rounded-2xl p-6 space-y-4">
+          <div className="bg-darkBg-card border border-darkBg-border rounded-3xl p-6 shadow-xl space-y-4">
             <div className="flex justify-between items-center">
               <h3 className="text-sm font-bold text-white">My Bids Summary</h3>
               <button
                 onClick={() => setActiveTab('myBids')}
-                className="text-xs text-blue-400 hover:text-white hover:underline font-medium transition-colors"
+                className="text-[10px] text-indigo-300 hover:text-white hover:underline font-semibold transition-colors"
               >
                 View All
               </button>
@@ -505,35 +505,35 @@ const SellerDashboard = ({
           </div>
 
           {/* Quick Actions Shortcuts */}
-          <div className="bg-darkBg-card border border-darkBg-border rounded-2xl p-6 space-y-4">
+          <div className="bg-darkBg-card border border-darkBg-border rounded-3xl p-6 shadow-xl space-y-4">
             <h3 className="text-sm font-bold text-white">Quick Actions</h3>
             <div className="grid grid-cols-3 gap-2">
               <button
                 onClick={() => setCurrentCategory("All Requests")}
-                className="p-3 bg-darkBg hover:bg-darkBg-hover border border-darkBg-border hover:border-zinc-600 rounded-xl text-center space-y-2 group transition-colors"
+                className="p-3 bg-darkBg hover:bg-darkBg-hover border border-darkBg-border hover:border-brand/40 rounded-2xl text-center space-y-2 group transition-all"
               >
-                <Search className="w-4.5 h-4.5 text-blue-400 mx-auto" />
-                <span className="text-[10px] text-zinc-200 group-hover:text-white font-medium block leading-tight">
+                <Search className="w-5 h-5 text-indigo-300 mx-auto group-hover:scale-105 transition-transform" />
+                <span className="text-[10px] text-slate-200 group-hover:text-white font-semibold block leading-tight">
                   Browse Requests
                 </span>
               </button>
 
               <button
                 onClick={() => setActiveTab("myBids")}
-                className="p-3 bg-darkBg hover:bg-darkBg-hover border border-darkBg-border hover:border-zinc-600 rounded-xl text-center space-y-2 group transition-colors"
+                className="p-3 bg-darkBg hover:bg-[#1b1e38] border border-darkBg-border hover:border-blue-400/40 rounded-2xl text-center space-y-2 group transition-all"
               >
-                <Gavel className="w-4.5 h-4.5 text-sky-400 mx-auto" />
-                <span className="text-[10px] text-zinc-200 group-hover:text-white font-medium block leading-tight">
+                <Gavel className="w-5 h-5 text-blue-400 mx-auto group-hover:scale-105 transition-transform" />
+                <span className="text-[10px] text-slate-200 group-hover:text-white font-semibold block leading-tight">
                   My Bids
                 </span>
               </button>
 
               <button
                 onClick={() => setActiveTab("messages")}
-                className="p-3 bg-darkBg hover:bg-darkBg-hover border border-darkBg-border hover:border-zinc-600 rounded-xl text-center space-y-2 group transition-colors"
+                className="p-3 bg-darkBg hover:bg-darkBg-hover border border-darkBg-border hover:border-emerald-400/40 rounded-2xl text-center space-y-2 group transition-all"
               >
-                <MessageSquare className="w-4.5 h-4.5 text-emerald-400 mx-auto" />
-                <span className="text-[10px] text-zinc-200 group-hover:text-white font-medium block leading-tight">
+                <MessageSquare className="w-5 h-5 text-emerald-400 mx-auto group-hover:scale-105 transition-transform" />
+                <span className="text-[10px] text-slate-200 group-hover:text-white font-semibold block leading-tight">
                   Messages
                 </span>
               </button>
