@@ -10,10 +10,7 @@ import {
   EyeOff,
   ShieldAlert,
   ArrowRight,
-  Plus,
-  Star,
   CheckCircle,
-  Globe,
 } from "lucide-react";
 
 const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/;
@@ -200,159 +197,87 @@ const AuthPage = ({ onBackToLanding }) => {
 
   return (
     <div className="min-h-screen bg-darkBg text-white grid grid-cols-1 lg:grid-cols-12 font-sans antialiased overflow-x-hidden">
-      {/* LEFT COLUMN: Visual Brand Panel (Visible on Desktop) */}
-      <div className="hidden lg:flex lg:col-span-5 flex-col justify-between p-12 bg-[#0b0d19] border-r border-darkBg-border/40 relative overflow-hidden">
-        {/* Background glow overlay */}
-        <div className="absolute top-[20%] left-[-10%] w-[350px] h-[350px] bg-brand/10 rounded-full blur-[100px] -z-10"></div>
-        <div className="absolute bottom-[20%] right-[-10%] w-[350px] h-[350px] bg-brand-blue/10 rounded-full blur-[100px] -z-10"></div>
-
+      {/* LEFT COLUMN: Editorial Product Overview (Visible on Desktop) */}
+      <div className="hidden lg:flex lg:col-span-5 flex-col justify-between p-12 bg-darkBg-card border-r border-darkBg-border">
         {/* Brand Logo Header */}
         <div
-          className="flex items-center gap-2 cursor-pointer relative z-10"
+          className="flex items-center gap-2.5 cursor-pointer"
           onClick={onBackToLanding}
         >
-          <div className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center font-bold text-white text-lg shadow-lg shadow-brand/20">
+          <div className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center font-bold text-white text-lg">
             R
           </div>
           <span className="text-xl font-bold tracking-tight text-white">
-            Reverse<span className="text-brand">Market</span>
+            Reverse<span className="text-blue-400">Market</span>
           </span>
         </div>
 
-        {/* Content & Bidding Graphics */}
-        <div className="my-auto space-y-10 relative z-10">
-          <div className="space-y-4">
-            <h1 className="text-4xl font-extrabold tracking-tight leading-[1.2]">
-              You Request.
-              <br />
-              <span className="bg-gradient-to-r from-brand via-purple-400 to-brand-blue bg-clip-text text-transparent">
-                Sellers Compete.
-              </span>
-              <br />
-              You Win.
+        {/* Core Pitch & Grounded Illustration */}
+        <div className="my-auto space-y-8">
+          <div className="space-y-3">
+            <h1 className="text-3xl font-bold tracking-tight leading-snug text-white">
+              One request.<br />
+              <span className="text-blue-400">Competing seller quotes.</span>
             </h1>
-            <p className="text-slate-400 text-sm max-w-sm leading-relaxed">
-              Post what you need and get the best offers from verified sellers.
-              Save time, save money.
+            <p className="text-zinc-400 text-sm max-w-sm leading-relaxed">
+              Specify your budget, mandatory requirements, and delivery deadline. Verified sellers bid directly for your order.
             </p>
           </div>
 
-          {/* Core Storyboard Graphic (Bean Bag Laptop Girl & Floating Bid Cards) */}
-          <div className="relative w-full h-[320px] flex items-center justify-center mt-6">
-            {/* Main Center Image inside Glowing ring */}
-            <div className="w-52 h-52 rounded-full overflow-hidden border-2 border-brand/35 bg-darkBg-card relative shadow-2xl shadow-brand/20 flex items-center justify-center">
-              <img
-                src="/working_woman_beanbag.png"
-                alt="Working on laptop"
-                className="w-full h-full object-cover scale-110 translate-y-1.5"
-              />
-            </div>
-
-            {/* Orbiting Card 1: Offer Received 12,500 */}
-            <div className="absolute top-[20%] -left-6 bg-[#121426]/95 border border-darkBg-border/80 backdrop-blur-md rounded-2xl p-3 shadow-2xl flex flex-col w-36 transition-all hover:scale-105">
-              <span className="text-[10px] text-slate-500 font-semibold">
-                Offer Received
-              </span>
-              <span className="text-sm font-extrabold text-white mt-0.5">
-                ₹12,500
-              </span>
-              <div className="flex justify-between items-center mt-1.5">
-                <span className="text-[10px] text-slate-400 truncate w-20">
-                  Global Suppliers
-                </span>
-                <span className="text-[9px] bg-brand-blue/10 text-brand-blue px-1.5 py-0.5 rounded font-bold">
-                  ★ 4.6
-                </span>
+          <div className="rounded-2xl overflow-hidden border border-darkBg-border bg-darkBg max-w-sm">
+            <img
+              src="/working_woman_beanbag.png"
+              alt="Buyer comparing seller quotes"
+              className="w-full h-48 object-cover"
+            />
+            <div className="p-4 space-y-2.5 border-t border-darkBg-border">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-zinc-400">Sample active request</span>
+                <span className="text-emerald-400 font-semibold">3 offers received</span>
               </div>
-            </div>
-
-            {/* Orbiting Card 2: Best Offer 10,800 */}
-            <div className="absolute -top-6 right-2 bg-[#121426]/95 border border-brand/35 backdrop-blur-md rounded-2xl p-3 shadow-2xl flex flex-col w-36 transition-all hover:scale-105">
-              <span className="text-[10px] text-yellow-400 font-bold flex items-center gap-0.5">
-                🏆 Best Offer
-              </span>
-              <span className="text-sm font-extrabold text-white mt-0.5">
-                ₹10,800
-              </span>
-              <div className="flex justify-between items-center mt-1.5">
-                <span className="text-[10px] text-slate-400 truncate w-20">
-                  Shree Traders
-                </span>
-                <span className="text-[9px] bg-emerald-500/10 text-emerald-400 px-1.5 py-0.5 rounded font-bold">
-                  ★ 4.9
-                </span>
+              <div className="flex items-center justify-between text-xs bg-darkBg-card px-3 py-2 rounded-lg border border-darkBg-border">
+                <span className="font-semibold text-white">Shree Traders</span>
+                <span className="text-emerald-400 font-bold tabular-nums">₹10,800</span>
               </div>
-            </div>
-
-            {/* Orbiting Card 3: Offer Received 13,900 */}
-            <div className="absolute bottom-[10%] -right-4 bg-[#121426]/95 border border-darkBg-border/80 backdrop-blur-md rounded-2xl p-3 shadow-2xl flex flex-col w-36 transition-all hover:scale-105">
-              <span className="text-[10px] text-slate-500 font-semibold">
-                Offer Received
-              </span>
-              <span className="text-sm font-extrabold text-white mt-0.5">
-                ₹13,900
-              </span>
-              <div className="flex justify-between items-center mt-1.5">
-                <span className="text-[10px] text-slate-400 truncate w-20">
-                  Rahul Enterprises
-                </span>
-                <span className="text-[9px] bg-brand/10 text-brand px-1.5 py-0.5 rounded font-bold">
-                  ★ 4.8
-                </span>
-              </div>
-            </div>
-
-            {/* Floating Graphic Badge */}
-            <div className="absolute bottom-[20%] left-6 w-9 h-9 rounded-full bg-brand flex items-center justify-center shadow-lg shadow-brand/30 animate-pulse">
-              <Plus className="w-5 h-5 text-white" />
             </div>
           </div>
         </div>
 
-        {/* Left Column footer features */}
-        <div className="grid grid-cols-3 gap-4 border-t border-darkBg-border/40 pt-6 mt-auto">
+        {/* Left Column Steps */}
+        <div className="grid grid-cols-3 gap-4 border-t border-darkBg-border pt-6 mt-auto">
           <div>
-            <h4 className="text-[11px] font-bold text-white uppercase tracking-wide">
-              Verified Sellers
-            </h4>
-            <p className="text-[10px] text-slate-500 leading-snug mt-1">
-              All sellers are fully verified for safety and trust.
+            <h4 className="text-xs font-semibold text-white">1. Post</h4>
+            <p className="text-[11px] text-zinc-400 leading-snug mt-1">
+              Set your specs and budget once.
             </p>
           </div>
           <div>
-            <h4 className="text-[11px] font-bold text-white uppercase tracking-wide">
-              Best Prices
-            </h4>
-            <p className="text-[10px] text-slate-500 leading-snug mt-1">
-              Compare multiple offers and choose the best fit.
+            <h4 className="text-xs font-semibold text-white">2. Compare</h4>
+            <p className="text-[11px] text-zinc-400 leading-snug mt-1">
+              Rank sellers on price, quality, and warranty.
             </p>
           </div>
           <div>
-            <h4 className="text-[11px] font-bold text-white uppercase tracking-wide">
-              Secure & Safe
-            </h4>
-            <p className="text-[10px] text-slate-500 leading-snug mt-1">
-              Your data, transactions, and payouts are protected.
+            <h4 className="text-xs font-semibold text-white">3. Escrow</h4>
+            <p className="text-[11px] text-zinc-400 leading-snug mt-1">
+              Release payment when fulfilled.
             </p>
           </div>
         </div>
       </div>
 
       {/* RIGHT COLUMN: Auth Box Container */}
-      <div className="col-span-1 lg:col-span-7 flex flex-col justify-center items-center w-full min-h-screen py-12 px-6 relative">
-        {/* Glow gradients behind the form */}
-        <div className="absolute top-[25%] right-[25%] w-[450px] h-[450px] bg-brand/5 rounded-full blur-[120px] -z-10"></div>
-
+      <div className="col-span-1 lg:col-span-7 flex flex-col justify-center items-center w-full min-h-screen py-12 px-6">
         {/* Back Link for mobile/tablet */}
         <button
           onClick={onBackToLanding}
-          className="lg:hidden mb-6 flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-all font-semibold"
+          className="lg:hidden mb-6 flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors font-semibold"
         >
           ← Back to home
         </button>
 
         {/* AUTH CARD */}
-        <div className="w-full max-w-lg bg-[#121426] border border-darkBg-border/80 rounded-3xl p-8 shadow-2xl relative flex flex-col">
+        <div className="w-full max-w-lg bg-darkBg-card border border-darkBg-border rounded-2xl p-8 shadow-xl relative flex flex-col">
           {pendingVerificationEmail ? (
             <div className="space-y-6">
               <div className="space-y-2">
@@ -473,12 +398,12 @@ const AuthPage = ({ onBackToLanding }) => {
           {/* Form Header Title */}
           <div className="space-y-1.5 mb-6">
             <h2 className="text-xl font-bold text-white tracking-tight">
-              {isLogin ? "Welcome back!" : "Create your account"}
+              {isLogin ? "Sign in to your account" : "Create your account"}
             </h2>
-            <p className="text-xs text-slate-400 leading-normal">
+            <p className="text-xs text-zinc-400 leading-normal">
               {isLogin
-                ? "Log in to your ReverseMarket account to manage bids and requests."
-                : "Join as a buyer or seller and start optimizing your transactions today."}
+                ? "Enter your email and password to view your requests and bids."
+                : "Sign up as a buyer to post requests, or as a seller to submit quotes."}
             </p>
           </div>
 
@@ -776,33 +701,6 @@ const AuthPage = ({ onBackToLanding }) => {
             </button>
           </div>
 
-          {/* AUTH CARD GUARANTEES FOOTER */}
-          <div className="grid grid-cols-4 gap-2 pt-6 mt-6 border-t border-darkBg-border/40 text-center text-[9px] text-slate-500 leading-tight">
-            <div>
-              <strong className="text-slate-400 block font-bold mb-0.5">
-                100% Free
-              </strong>
-              <span>No hidden charges</span>
-            </div>
-            <div>
-              <strong className="text-slate-400 block font-bold mb-0.5">
-                Trusted Platform
-              </strong>
-              <span>Verified & secure</span>
-            </div>
-            <div>
-              <strong className="text-slate-400 block font-bold mb-0.5">
-                24/7 Support
-              </strong>
-              <span>We're here to help</span>
-            </div>
-              <div>
-                <strong className="text-slate-400 block font-bold mb-0.5">
-                  Quick & Easy
-                </strong>
-                <span>Get started in minutes</span>
-              </div>
-            </div>
             </>
           )}
         </div>

@@ -35,7 +35,7 @@ export const getConversations = async (req, res) => {
     // Populate other user details
     const conversations = await Promise.all(
       Object.values(rooms).map(async (conv) => {
-        const otherUser = await User.findById(conv.otherUserId).select('name email role rating profileImage businessName');
+        const otherUser = await User.findById(conv.otherUserId).select('name email role rating businessName');
         return {
           roomId: conv.roomId,
           lastMessage: conv.lastMessage,
@@ -68,8 +68,8 @@ export const getMessagesByRoom = async (req, res) => {
     }
 
     const messages = await Message.find({ roomId })
-      .populate('sender', 'name profileImage')
-      .populate('receiver', 'name profileImage')
+      .populate('sender', 'name')
+      .populate('receiver', 'name')
       .sort({ createdAt: 1 });
 
     res.status(200).json({
@@ -103,8 +103,8 @@ export const sendMessage = async (req, res) => {
     });
 
     const populatedMessage = await Message.findById(message._id)
-      .populate('sender', 'name profileImage')
-      .populate('receiver', 'name profileImage');
+      .populate('sender', 'name')
+      .populate('receiver', 'name');
 
     res.status(201).json({
       success: true,

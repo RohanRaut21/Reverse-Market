@@ -39,10 +39,6 @@ const userSchema = new mongoose.Schema({
     type: Number,
     default: 5.0,
   },
-  profileImage: {
-    type: String,
-    default: '',
-  },
   businessName: {
     type: String,
     default: '',

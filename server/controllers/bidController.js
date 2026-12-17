@@ -1,5 +1,6 @@
 import Bid from '../models/Bid.js';
 import Request from '../models/Request.js';
+import { MCDM_PRESETS, rankSellersWithMCDM } from '../utils/sellerRankingModel.js';
 
 // Compute QARM quality match score from mandatory and preferred specs
 const computeQualityScore = (request, specsCompliance, preferredOffered) => {
@@ -31,7 +32,16 @@ const computeQualityScore = (request, specsCompliance, preferredOffered) => {
 // @access  Private (Seller)
 export const placeBid = async (req, res) => {
   try {
-    const { requestId, bidAmount, deliveryTime, proposalMessage, specsCompliance, preferredOffered } = req.body;
+    const {
+      requestId,
+      bidAmount,
+      deliveryTime,
+      proposalMessage,
+      specsCompliance,
+      preferredOffered,
+      warrantyMonths,
+      productCondition,
+    } = req.body;
 
     // Check if request exists
     const request = await Request.findById(requestId);
@@ -68,6 +78,8 @@ export const placeBid = async (req, res) => {
       existingBid.specsCompliance = validSpecsCompliance;
       existingBid.preferredOffered = validPreferredOffered;
       existingBid.qualityScore = qualityScore;
+      if (warrantyMonths !== undefined) existingBid.warrantyMonths = Math.max(0, Number(warrantyMonths) || 0);
+      if (productCondition !== undefined) existingBid.productCondition = productCondition;
       existingBid.status = 'Pending';
       await existingBid.save();
 
@@ -86,6 +98,8 @@ export const placeBid = async (req, res) => {
       specsCompliance: validSpecsCompliance,
       preferredOffered: validPreferredOffered,
       qualityScore,
+      warrantyMonths: Math.max(0, Number(warrantyMonths) || 0),
+      productCondition: productCondition || 'Brand New / OEM',
     });
 
     res.status(201).json({
@@ -115,12 +129,12 @@ export const getBidsForRequest = async (req, res) => {
         seller: { $ne: req.user.id },
         status: { $ne: 'Withdrawn' },
       })
-        .populate('seller', 'name email rating profileImage businessName phone')
+        .populate('seller', 'name email rating businessName phone tier')
         .sort({ bidAmount: 1 }); // Sort by lowest bid amount first
     } else {
       // Sellers can only see their own bid for this request
       bids = await Bid.find({ request: req.params.requestId, seller: req.user.id })
-        .populate('seller', 'name email rating profileImage businessName phone');
+        .populate('seller', 'name email rating businessName phone tier');
     }
 
     res.status(200).json({
@@ -142,7 +156,7 @@ export const getMyBids = async (req, res) => {
         path: 'request',
         populate: {
           path: 'buyer',
-          select: 'name email rating profileImage'
+          select: 'name email rating'
         }
       })
       .sort({ createdAt: -1 });
@@ -181,7 +195,7 @@ export const getReceivedBids = async (req, res) => {
       seller: { $ne: userId },
       status: { $ne: 'Withdrawn' },
     })
-      .populate('seller', 'name email rating profileImage businessName phone')
+      .populate('seller', 'name email rating businessName phone')
       .populate('request', 'title category budget deadline status mandatorySpecs preferredSpecs')
       .sort({ createdAt: -1 });
 
@@ -189,6 +203,84 @@ export const getReceivedBids = async (req, res) => {
       success: true,
       count: bids.length,
       data: bids,
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    ML-based MCDM Seller Comparison & Ranking for a buyer's request
+// @route   GET/POST /api/bids/compare/:requestId
+// @access  Private (Buyer owner)
+export const compareSellersForRequest = async (req, res) => {
+  try {
+    const request = await Request.findById(req.params.requestId);
+    if (!request) {
+      return res.status(404).json({ success: false, message: 'Request not found' });
+    }
+
+    if (request.buyer.toString() !== req.user.id) {
+      return res.status(401).json({
+        success: false,
+        message: 'Not authorized to compare seller bids for this request',
+      });
+    }
+
+    const bids = await Bid.find({
+      request: req.params.requestId,
+      seller: { $ne: req.user.id },
+      status: { $ne: 'Withdrawn' },
+    }).populate('seller', 'name email rating businessName phone tier');
+
+    const sellerIds = [...new Set(bids.map((b) => b.seller?._id).filter(Boolean))];
+    const sellerStatsMap = new Map();
+
+    if (sellerIds.length > 0) {
+      const aggregated = await Bid.aggregate([
+        {
+          $match: {
+            seller: { $in: sellerIds },
+            status: { $ne: 'Withdrawn' },
+          },
+        },
+        {
+          $group: {
+            _id: '$seller',
+            totalBids: { $sum: 1 },
+            acceptedOrders: {
+              $sum: { $cond: [{ $eq: ['$status', 'Accepted'] }, 1, 0] },
+            },
+            completedOrders: {
+              $sum: { $cond: [{ $eq: ['$status', 'Completed'] }, 1, 0] },
+            },
+          },
+        },
+      ]);
+
+      for (const row of aggregated) {
+        sellerStatsMap.set(String(row._id), {
+          totalBids: row.totalBids,
+          acceptedOrders: row.acceptedOrders,
+          completedOrders: row.completedOrders,
+        });
+      }
+    }
+
+    const mode = req.body?.mode || req.query?.mode || 'balanced';
+    const customWeights = req.body?.weights || null;
+
+    const rankingResult = rankSellersWithMCDM(request, bids, sellerStatsMap, {
+      mode,
+      customWeights,
+    });
+
+    res.status(200).json({
+      success: true,
+      data: {
+        request,
+        presets: MCDM_PRESETS,
+        ...rankingResult,
+      },
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -207,6 +299,8 @@ export const updateBidStatus = async (req, res) => {
       proposalMessage,
       specsCompliance,
       preferredOffered,
+      warrantyMonths,
+      productCondition,
     } = req.body;
     const bid = await Bid.findById(req.params.id).populate('request');
 
@@ -221,7 +315,9 @@ export const updateBidStatus = async (req, res) => {
       deliveryTime !== undefined ||
       proposalMessage !== undefined ||
       specsCompliance !== undefined ||
-      preferredOffered !== undefined;
+      preferredOffered !== undefined ||
+      warrantyMonths !== undefined ||
+      productCondition !== undefined;
 
     // Buyer actions: Shortlist, Accept, or Complete
     if (isBuyerAction) {
@@ -320,6 +416,8 @@ export const updateBidStatus = async (req, res) => {
       if (bidAmount !== undefined) bid.bidAmount = bidAmount;
       if (deliveryTime !== undefined) bid.deliveryTime = deliveryTime;
       if (proposalMessage !== undefined) bid.proposalMessage = proposalMessage;
+      if (warrantyMonths !== undefined) bid.warrantyMonths = Math.max(0, Number(warrantyMonths) || 0);
+      if (productCondition !== undefined) bid.productCondition = productCondition;
 
       const nextSpecs = specsCompliance !== undefined ? specsCompliance : bid.specsCompliance;
       const nextPreferred = preferredOffered !== undefined ? preferredOffered : bid.preferredOffered;

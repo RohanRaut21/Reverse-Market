@@ -62,7 +62,7 @@ export const getRequests = async (req, res) => {
     }
 
     const requests = await Request.find(query)
-      .populate('buyer', 'name email rating profileImage')
+      .populate('buyer', 'name email rating')
       .sort({ createdAt: -1 });
 
     // Fetch bid counts for each request
@@ -120,7 +120,7 @@ export const getMyRequests = async (req, res) => {
 export const getRequestById = async (req, res) => {
   try {
     const request = await Request.findById(req.params.id)
-      .populate('buyer', 'name email rating profileImage');
+      .populate('buyer', 'name email rating');
 
     if (!request) {
       return res.status(404).json({ success: false, message: 'Request not found' });

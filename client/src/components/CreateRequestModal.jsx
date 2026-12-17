@@ -188,16 +188,16 @@ const CreateRequestModal = ({ isOpen, onClose, onRequestCreated }) => {
       ></div>
 
       {/* Modal Dialog */}
-      <div className="relative bg-[#121426] border border-darkBg-border/80 rounded-3xl w-full max-w-xl p-6 shadow-2xl z-10 flex flex-col max-h-[90vh] space-y-4">
+      <div className="relative bg-darkBg-card border border-darkBg-border rounded-2xl w-full max-w-xl p-6 shadow-2xl z-10 flex flex-col max-h-[90vh] space-y-4">
         {/* Header */}
-        <div className="flex justify-between items-center pb-3 border-b border-darkBg-border/40">
+        <div className="flex justify-between items-center pb-3 border-b border-darkBg-border">
           <div>
             <h3 className="text-lg font-bold text-white">Create New Request</h3>
-            <p className="text-[11px] text-slate-400 mt-0.5">Provide detailed information about your requirement.</p>
+            <p className="text-xs text-zinc-400 mt-0.5">Provide clear details and requirements for sellers.</p>
           </div>
           <button 
             onClick={onClose}
-            className="w-7 h-7 rounded-lg bg-darkBg hover:bg-darkBg-hover flex items-center justify-center text-slate-400 hover:text-white transition-colors"
+            className="w-7 h-7 rounded-lg bg-darkBg hover:bg-darkBg-hover flex items-center justify-center text-zinc-400 hover:text-white transition-colors"
           >
             <X className="w-4.5 h-4.5" />
           </button>
@@ -220,18 +220,18 @@ const CreateRequestModal = ({ isOpen, onClose, onRequestCreated }) => {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Gaming Laptop with 16GB RAM"
-              className="w-full px-3.5 py-2.5 bg-[#0b0d19] border border-darkBg-border rounded-xl text-xs focus:outline-none focus:border-brand text-white"
+              className="w-full px-3.5 py-2.5 bg-darkBg border border-darkBg-border rounded-xl text-xs focus:outline-none focus:border-brand text-white placeholder-zinc-500"
             />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {/* Category */}
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-400 block">Category</label>
+              <label className="text-[11px] font-semibold text-zinc-400 block">Category</label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-[#0b0d19] border border-darkBg-border rounded-xl text-xs focus:outline-none focus:border-brand text-slate-300 font-medium"
+                className="w-full px-3.5 py-2.5 bg-darkBg border border-darkBg-border rounded-xl text-xs focus:outline-none focus:border-brand text-zinc-200 font-medium"
               >
                 <option value="Electronics">Electronics</option>
                 <option value="Home & Kitchen">Home & Kitchen</option>
@@ -244,58 +244,55 @@ const CreateRequestModal = ({ isOpen, onClose, onRequestCreated }) => {
 
             {/* Budget */}
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-400 block">Budget (INR)</label>
+              <label className="text-[11px] font-semibold text-zinc-400 block">Budget (INR)</label>
               <input 
                 type="number" 
                 required
                 value={budget}
                 onChange={(e) => setBudget(e.target.value)}
                 placeholder="e.g. 75000"
-                className="w-full px-3.5 py-2.5 bg-[#0b0d19] border border-darkBg-border rounded-xl text-xs focus:outline-none focus:border-brand text-white"
+                className="w-full px-3.5 py-2.5 bg-darkBg border border-darkBg-border rounded-xl text-xs focus:outline-none focus:border-brand text-white placeholder-zinc-500"
               />
             </div>
 
             {/* Deadline */}
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-400 block">Deadline Picker</label>
+              <label className="text-[11px] font-semibold text-zinc-400 block">Deadline</label>
               <input 
                 type="date" 
                 required
                 value={deadline}
                 onChange={(e) => setDeadline(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-[#0b0d19] border border-darkBg-border rounded-xl text-xs focus:outline-none focus:border-brand text-slate-300"
+                className="w-full px-3.5 py-2.5 bg-darkBg border border-darkBg-border rounded-xl text-xs focus:outline-none focus:border-brand text-zinc-200"
               />
             </div>
           </div>
 
           {/* Description */}
           <div className="space-y-1">
-            <label className="text-[11px] font-bold text-slate-400 block">Description</label>
+            <label className="text-[11px] font-semibold text-zinc-400 block">Description</label>
             <textarea
               required
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe your requirement in detail. Include specifications, preferences, brand, model, etc."
-              className="w-full px-3.5 py-2.5 bg-[#0b0d19] border border-darkBg-border rounded-xl text-xs focus:outline-none focus:border-brand text-white resize-none"
+              className="w-full px-3.5 py-2.5 bg-darkBg border border-darkBg-border rounded-xl text-xs focus:outline-none focus:border-brand text-white placeholder-zinc-500 resize-none"
             ></textarea>
           </div>
 
-          {/* Quality-Aware Specifications Section (QARM) */}
-          <div className="bg-[#0b0d19]/80 border border-darkBg-border/80 rounded-2xl p-3.5 space-y-3.5">
-            <div className="flex items-center justify-between border-b border-darkBg-border/40 pb-2">
+          {/* Quality-Aware Specifications Section */}
+          <div className="bg-darkBg border border-darkBg-border rounded-2xl p-3.5 space-y-3.5">
+            <div className="flex items-center justify-between border-b border-darkBg-border pb-2">
               <div>
-                <h4 className="text-xs font-bold text-white flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-brand" />
-                  <span>Quality-Aware Specifications</span>
+                <h4 className="text-xs font-semibold text-white flex items-center gap-1.5">
+                  <ShieldCheck className="w-4 h-4 text-blue-400" />
+                  <span>Specifications</span>
                 </h4>
-                <p className="text-[10px] text-slate-400 mt-0.5">
-                  Set mandatory constraints and bonus perks for structured seller bidding.
+                <p className="text-[10px] text-zinc-400 mt-0.5">
+                  Add must-have constraints and optional perks for seller bids.
                 </p>
               </div>
-              <span className="text-[9px] bg-brand/10 text-brand border border-brand/20 px-2 py-0.5 rounded font-bold uppercase tracking-wider">
-                QARM Filter
-              </span>
             </div>
 
             {/* Mandatory Specs (Hard Constraints) */}
@@ -315,7 +312,7 @@ const CreateRequestModal = ({ isOpen, onClose, onRequestCreated }) => {
                   onChange={(e) => setNewMandatory(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddMandatory(); } }}
                   placeholder="e.g. Min 16GB RAM, Sealed Box, GST Invoice..."
-                  className="flex-1 px-3 py-1.5 bg-[#080a14] border border-rose-500/30 rounded-xl text-xs focus:outline-none focus:border-rose-500 text-white"
+                  className="flex-1 px-3 py-1.5 bg-darkBg-card border border-rose-500/30 rounded-xl text-xs focus:outline-none focus:border-rose-500 text-white placeholder-zinc-500"
                 />
                 <button
                   type="button"
@@ -386,7 +383,7 @@ const CreateRequestModal = ({ isOpen, onClose, onRequestCreated }) => {
                   onChange={(e) => setNewPreferred(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddPreferred(); } }}
                   placeholder="e.g. Free Protective Sleeve, Same-Day Dispatch..."
-                  className="flex-1 px-3 py-1.5 bg-[#080a14] border border-emerald-500/30 rounded-xl text-xs focus:outline-none focus:border-emerald-500 text-white"
+                  className="flex-1 px-3 py-1.5 bg-darkBg-card border border-emerald-500/30 rounded-xl text-xs focus:outline-none focus:border-emerald-500 text-white placeholder-zinc-500"
                 />
                 <button
                   type="button"
@@ -460,10 +457,10 @@ const CreateRequestModal = ({ isOpen, onClose, onRequestCreated }) => {
             
             <label 
               htmlFor="request-image-upload"
-              className={`border border-dashed rounded-xl py-2 px-3 transition-all flex items-center justify-center gap-3 cursor-pointer group ${
+              className={`border border-dashed rounded-xl py-2 px-3 transition-colors flex items-center justify-center gap-3 cursor-pointer group ${
                 uploading 
                   ? 'border-brand/40 bg-brand/5 cursor-wait' 
-                  : 'border-darkBg-border/60 bg-[#0b0d19]/30 hover:bg-[#0b0d19]/60 hover:border-brand/50'
+                  : 'border-darkBg-border bg-darkBg hover:bg-darkBg-hover hover:border-brand/50'
               }`}
             >
               <Upload className={`w-5 h-5 transition-colors ${uploading ? 'text-brand animate-bounce' : 'text-slate-500 group-hover:text-brand'}`} />

@@ -370,7 +370,6 @@ export const updateProfile = async (req, res) => {
       email: validatedEmail,
       businessName: req.body.businessName,
       phone: req.body.phone,
-      profileImage: req.body.profileImage,
       role: req.body.role, // Allow toggling profile main view
     };
 
@@ -468,7 +467,6 @@ export const googleCallback = async (req, res) => {
         email: googleEmail,
         password: Math.random().toString(36).substring(2, 10), // Random temporary password
         role: 'Buyer', // Default role for Google login
-        profileImage: profile.picture || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(profile.name)}`,
         tier: 'Free',
         isEmailVerified: true,
       });

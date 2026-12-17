@@ -41,6 +41,16 @@ const bidSchema = new mongoose.Schema({
     type: Number,
     default: 100,
   },
+  warrantyMonths: {
+    type: Number,
+    default: 0,
+    min: 0,
+  },
+  productCondition: {
+    type: String,
+    enum: ['Brand New / OEM', 'Certified Refurbished', 'Standard'],
+    default: 'Brand New / OEM',
+  },
   status: {
     type: String,
     enum: ['Pending', 'Shortlisted', 'Outbid', 'Accepted', 'Withdrawn', 'Completed'],

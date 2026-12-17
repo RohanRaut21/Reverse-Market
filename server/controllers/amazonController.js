@@ -152,6 +152,10 @@ const determineCategory = (title = '', query = '') => {
     return 'Fashion';
   } else if (text.includes('tool') || text.includes('drill') || text.includes('machine') || text.includes('hardware') || text.includes('wrench')) {
     return 'Machinery';
+  } else if (text.includes('car') || text.includes('bike') || text.includes('vehicle') || text.includes('motorcycle') || text.includes('helmet') || text.includes('tyre')) {
+    return 'Vehicles';
+  } else if (text.includes('service') || text.includes('repair') || text.includes('maintenance') || text.includes('consulting')) {
+    return 'Services';
   }
   return 'Electronics';
 };
@@ -216,19 +220,27 @@ const resolveSearchProvider = () => {
   };
 };
 
+const DEFAULT_SEARCH_LIMIT = 16;
+const MAX_SEARCH_LIMIT = 24;
+
 export const searchAmazonProducts = async (req, res, next) => {
+  const rawQuery = typeof req.query.q === 'string' ? req.query.q : '';
+  const queryStr = rawQuery.trim();
+  const parsedLimit = Number.parseInt(req.query.limit, 10);
+  const limit = Number.isFinite(parsedLimit)
+    ? Math.min(Math.max(parsedLimit, 1), MAX_SEARCH_LIMIT)
+    : DEFAULT_SEARCH_LIMIT;
+
   try {
-    const { q } = req.query;
-    if (!q || q.trim() === '') {
+    if (!queryStr) {
       return res.status(200).json({ success: true, data: [] });
     }
 
-    const queryStr = q.trim();
     const { provider, apiKey } = resolveSearchProvider();
 
     if (!apiKey) {
       console.log('Amazon Search API Key not configured. Using high-fidelity mock fallback.');
-      return handleMockFallback(queryStr, res);
+      return handleMockFallback(queryStr, res, limit);
     }
 
     const searchUrl =
@@ -246,11 +258,22 @@ export const searchAmazonProducts = async (req, res, next) => {
 
     if (!data.organic_results || !Array.isArray(data.organic_results)) {
       console.log(`${provider} organic results missing. Falling back to mock data.`);
-      return handleMockFallback(queryStr, res);
+      return handleMockFallback(queryStr, res, limit);
     }
 
-    // Map results to our schema (limit to 4 for clean landing page grid representation)
-    const items = data.organic_results.slice(0, 4).map((item, idx) => {
+    // Deduplicate by ASIN and skip entries without a title
+    const seenAsins = new Set();
+    const uniqueOrganic = data.organic_results.filter((item) => {
+      if (!item || !item.title) return false;
+      if (item.asin) {
+        if (seenAsins.has(item.asin)) return false;
+        seenAsins.add(item.asin);
+      }
+      return true;
+    });
+
+    // Map results to our schema up to the requested limit
+    const items = uniqueOrganic.slice(0, limit).map((item, idx) => {
       // Determine numeric price using robust candidates check
       let priceStr = '₹0';
       let numericPriceVal = 0;
@@ -274,7 +297,7 @@ export const searchAmazonProducts = async (req, res, next) => {
         }
       }
 
-      // Generate realistic original price if not present (usually 15-25% discount markup)
+      // Generate realistic original price if not present (usually ~22% markup)
       let originalPriceStr = '';
       if (item.original_price) {
         const extractedOrig = extractPrice(item.original_price);
@@ -284,14 +307,19 @@ export const searchAmazonProducts = async (req, res, next) => {
         originalPriceStr = `₹${markup.toLocaleString()}`;
       }
 
+      const rawRating = Number(item.rating);
+      const safeRating = Number.isFinite(rawRating) && rawRating > 0 ? rawRating : 4.4;
+      const rawReviews = Number(item.reviews ?? item.ratings_total);
+      const safeReviews = Number.isFinite(rawReviews) && rawReviews >= 0 ? rawReviews : 0;
+
       return {
         id: item.asin || `${provider}-${idx}-${Date.now()}`,
         title: item.title,
         category: determineCategory(item.title, queryStr),
         price: priceStr,
         originalPrice: originalPriceStr,
-        rating: item.rating || 4.4,
-        reviews: item.reviews || Math.floor(Math.random() * 800) + 120,
+        rating: safeRating,
+        reviews: safeReviews,
         image: item.thumbnail || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=400',
         amazonUrl: item.link || `https://www.amazon.in/s?k=${encodeURIComponent(queryStr)}`
       };
@@ -300,34 +328,36 @@ export const searchAmazonProducts = async (req, res, next) => {
     return res.status(200).json({
       success: true,
       source: `${provider === 'serpapi' ? 'SerpApi' : 'SearchApi.io'} real-time search`,
+      count: items.length,
       data: items
     });
 
   } catch (error) {
     console.error('Amazon search error:', error.message);
     // Silent failover to mock search so that frontend user experience remains functional
-    return handleMockFallback(req.query.q, res);
+    return handleMockFallback(queryStr, res, limit);
   }
 };
 
-const handleMockFallback = (query, res) => {
-  const lowerQuery = query.toLowerCase().trim();
-  
-  let results = MOCK_AMAZON_PRODUCTS.filter(product => 
-    product.title.toLowerCase().includes(lowerQuery) || 
+const handleMockFallback = (query = '', res, limit = DEFAULT_SEARCH_LIMIT) => {
+  const safeQuery = typeof query === 'string' ? query.trim() : '';
+  const lowerQuery = safeQuery.toLowerCase();
+
+  let results = MOCK_AMAZON_PRODUCTS.filter((product) =>
+    product.title.toLowerCase().includes(lowerQuery) ||
     product.category.toLowerCase().includes(lowerQuery)
   );
 
   // Dynamic creation if zero mock results match
-  if (results.length === 0) {
-    const placeholderImage = lowerQuery.includes('chair') || lowerQuery.includes('table') || lowerQuery.includes('sofa') 
-      ? 'https://images.unsplash.com/photo-1580481072645-022f9a6dbf27?q=80&w=400' 
+  if (results.length === 0 && safeQuery) {
+    const placeholderImage = lowerQuery.includes('chair') || lowerQuery.includes('table') || lowerQuery.includes('sofa')
+      ? 'https://images.unsplash.com/photo-1580481072645-022f9a6dbf27?q=80&w=400'
       : lowerQuery.includes('shirt') || lowerQuery.includes('shoe') || lowerQuery.includes('fashion')
       ? 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=400'
       : 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=400';
 
-    const category = determineCategory('', query);
-    const capQuery = query.charAt(0).toUpperCase() + query.slice(1);
+    const category = determineCategory('', safeQuery);
+    const capQuery = safeQuery.charAt(0).toUpperCase() + safeQuery.slice(1);
 
     results = [
       {
@@ -339,7 +369,7 @@ const handleMockFallback = (query, res) => {
         rating: 4.6,
         reviews: 218,
         image: placeholderImage,
-        amazonUrl: `https://www.amazon.in/s?k=${encodeURIComponent(query)}`
+        amazonUrl: `https://www.amazon.in/s?k=${encodeURIComponent(safeQuery)}`
       },
       {
         id: `dyn-mock-2`,
@@ -350,7 +380,7 @@ const handleMockFallback = (query, res) => {
         rating: 4.3,
         reviews: 1470,
         image: placeholderImage,
-        amazonUrl: `https://www.amazon.in/s?k=${encodeURIComponent(query)}`
+        amazonUrl: `https://www.amazon.in/s?k=${encodeURIComponent(safeQuery)}`
       },
       {
         id: `dyn-mock-3`,
@@ -361,15 +391,17 @@ const handleMockFallback = (query, res) => {
         rating: 4.1,
         reviews: 84,
         image: placeholderImage,
-        amazonUrl: `https://www.amazon.in/s?k=${encodeURIComponent(query)}`
+        amazonUrl: `https://www.amazon.in/s?k=${encodeURIComponent(safeQuery)}`
       }
     ];
   }
 
+  const sliced = results.slice(0, limit);
   return res.status(200).json({
     success: true,
     source: 'Mock dataset fallback',
-    data: results.slice(0, 4)
+    count: sliced.length,
+    data: sliced
   });
 };
 

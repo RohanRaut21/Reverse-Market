@@ -8,21 +8,21 @@ export default {
     extend: {
       colors: {
         darkBg: {
-          DEFAULT: '#0b0d19', // Deep space blue
-          card: '#121426',    // Dark navy card/sidebar
-          border: '#1f243d',  // Luxury card border
-          hover: '#1b1e38',   // Card hover state
+          DEFAULT: '#0f1115',
+          card: '#161920',
+          border: '#262b36',
+          hover: '#1d222b',
         },
         brand: {
-          DEFAULT: '#5c42ff', // Neon purple/blue accent
-          hover: '#4b33e6',
-          purple: '#8a2be2',
-          blue: '#00d2ff',
+          DEFAULT: '#2563eb',
+          hover: '#1d4ed8',
+          purple: '#4f46e5',
+          blue: '#38bdf8',
         },
-        luxuryGold: '#ffb703', // Minor accents
+        luxuryGold: '#d97706',
       },
       fontFamily: {
-        sans: ['Outfit', 'Inter', 'system-ui', 'sans-serif'],
+        sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
       },
     },
   },

@@ -30,6 +30,12 @@ const PlaceBidModal = ({ isOpen, onClose, request, existingBid = null, onBidPlac
   const [deliveryTime, setDeliveryTime] = useState(
     existingBid?.deliveryTime !== undefined ? String(existingBid.deliveryTime) : '3'
   );
+  const [warrantyMonths, setWarrantyMonths] = useState(
+    existingBid?.warrantyMonths !== undefined ? String(existingBid.warrantyMonths) : '12'
+  );
+  const [productCondition, setProductCondition] = useState(
+    existingBid?.productCondition || 'Brand New / OEM'
+  );
   const [proposalMessage, setProposalMessage] = useState(existingBid?.proposalMessage || '');
   const [specsCompliance, setSpecsCompliance] = useState(() =>
     buildInitialSpecsCompliance(request, existingBid)
@@ -54,6 +60,8 @@ const PlaceBidModal = ({ isOpen, onClose, request, existingBid = null, onBidPlac
       ...(isEditing ? { status: 'Pending' } : { requestId: request._id }),
       bidAmount: Number(bidAmount),
       deliveryTime: Number(deliveryTime),
+      warrantyMonths: Number(warrantyMonths),
+      productCondition,
       proposalMessage,
       specsCompliance,
       preferredOffered
@@ -92,17 +100,17 @@ const PlaceBidModal = ({ isOpen, onClose, request, existingBid = null, onBidPlac
       ></div>
 
       {/* Modal Dialog */}
-      <div className="relative bg-[#121426] border border-darkBg-border/80 rounded-3xl w-full max-w-lg p-8 shadow-2xl z-10 space-y-6">
+      <div className="relative bg-darkBg-card border border-darkBg-border rounded-2xl w-full max-w-lg p-7 shadow-2xl z-10 space-y-5">
         {/* Header */}
-        <div className="flex justify-between items-center pb-2 border-b border-darkBg-border/40">
+        <div className="flex justify-between items-center pb-2 border-b border-darkBg-border">
           <div>
             <h3 className="text-xl font-bold text-white flex items-center gap-2">
-              <Gavel className="w-5 h-5 text-brand" />
+              <Gavel className="w-5 h-5 text-blue-400" />
               <span>
                 {isWithdrawnResubmit ? 'Place Bid Again' : isEditing ? 'Edit Your Bid' : 'Place Your Bid'}
               </span>
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-zinc-400 mt-0.5">
               {isWithdrawnResubmit
                 ? 'Update your offer terms and resubmit your withdrawn bid.'
                 : isEditing
@@ -112,23 +120,23 @@ const PlaceBidModal = ({ isOpen, onClose, request, existingBid = null, onBidPlac
           </div>
           <button 
             onClick={onClose}
-            className="w-8 h-8 rounded-lg bg-darkBg hover:bg-darkBg-hover flex items-center justify-center text-slate-400 hover:text-white transition-colors"
+            className="w-8 h-8 rounded-lg bg-darkBg hover:bg-darkBg-hover flex items-center justify-center text-zinc-400 hover:text-white transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Request Context Card */}
-        <div className="bg-[#0b0d19] border border-darkBg-border/60 p-4 rounded-2xl flex items-center gap-4">
+        <div className="bg-darkBg border border-darkBg-border p-4 rounded-xl flex items-center gap-4">
           <img 
             src={request.images?.[0] || 'https://images.unsplash.com/photo-1546868871-7041f2a55e12?q=80&w=100'} 
             alt={request.title} 
-            className="w-12 h-12 rounded-xl object-cover border border-darkBg-border/80"
+            className="w-12 h-12 rounded-xl object-cover border border-darkBg-border"
           />
           <div>
-            <h4 className="text-xs text-slate-400 font-bold uppercase tracking-wider">Requesting For</h4>
-            <h5 className="text-sm font-bold text-white mt-0.5">{request.title}</h5>
-            <div className="flex gap-4 text-[10px] text-slate-500 mt-1">
+            <h4 className="text-[11px] text-zinc-400 font-semibold uppercase tracking-wider">Requesting For</h4>
+            <h5 className="text-sm font-semibold text-white mt-0.5">{request.title}</h5>
+            <div className="flex gap-4 text-[10px] text-zinc-400 mt-1 tabular-nums">
               <span>Budget: <strong className="text-white">₹{request.budget?.toLocaleString()}</strong></span>
               <span>Category: <strong className="text-white">{request.category}</strong></span>
             </div>
@@ -157,18 +165,18 @@ const PlaceBidModal = ({ isOpen, onClose, request, existingBid = null, onBidPlac
                   value={bidAmount}
                   onChange={(e) => setBidAmount(e.target.value)}
                   placeholder={request.budget}
-                  className="w-full pl-9 pr-4 py-3 bg-[#0b0d19] border border-darkBg-border rounded-xl text-sm focus:outline-none focus:border-brand text-white font-bold"
+                  className="w-full pl-9 pr-4 py-3 bg-darkBg border border-darkBg-border rounded-xl text-sm focus:outline-none focus:border-brand text-white font-semibold tabular-nums"
                 />
               </div>
             </div>
 
             {/* Delivery Timeline */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-400 block">Delivery Time</label>
+              <label className="text-xs font-semibold text-zinc-400 block">Delivery Time</label>
               <select
                 value={deliveryTime}
                 onChange={(e) => setDeliveryTime(e.target.value)}
-                className="w-full px-4 py-3 bg-[#0b0d19] border border-darkBg-border rounded-xl text-sm focus:outline-none focus:border-brand text-slate-300 font-semibold"
+                className="w-full px-4 py-3 bg-darkBg border border-darkBg-border rounded-xl text-sm focus:outline-none focus:border-brand text-zinc-200 font-medium"
               >
                 <option value="1">1 Day</option>
                 <option value="2">2 Days</option>
@@ -182,43 +190,73 @@ const PlaceBidModal = ({ isOpen, onClose, request, existingBid = null, onBidPlac
             </div>
           </div>
 
-          {/* Quality Specifications Compliance Checklist (QARM) */}
+          <div className="grid grid-cols-2 gap-4">
+            {/* Warranty Coverage */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-zinc-400 block">Warranty Coverage</label>
+              <select
+                value={warrantyMonths}
+                onChange={(e) => setWarrantyMonths(e.target.value)}
+                className="w-full px-4 py-3 bg-darkBg border border-darkBg-border rounded-xl text-sm focus:outline-none focus:border-brand text-zinc-200 font-medium"
+              >
+                <option value="0">No Warranty</option>
+                <option value="3">3 Months</option>
+                <option value="6">6 Months</option>
+                <option value="12">12 Months (1 Year)</option>
+                <option value="24">24 Months (2 Years)</option>
+                <option value="36">36 Months (3 Years)</option>
+              </select>
+            </div>
+
+            {/* Product Quality / Condition */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-zinc-400 block">Product Condition / Grade</label>
+              <select
+                value={productCondition}
+                onChange={(e) => setProductCondition(e.target.value)}
+                className="w-full px-4 py-3 bg-darkBg border border-darkBg-border rounded-xl text-sm focus:outline-none focus:border-brand text-zinc-200 font-medium"
+              >
+                <option value="Brand New / OEM">Brand New / OEM</option>
+                <option value="Certified Refurbished">Certified Refurbished</option>
+                <option value="Standard">Standard</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Quality Specifications Compliance Checklist */}
           {((request.mandatorySpecs && request.mandatorySpecs.length > 0) || (request.preferredSpecs && request.preferredSpecs.length > 0)) && (
-            <div className="bg-[#0b0d19] border border-darkBg-border/80 rounded-2xl p-4 space-y-4">
-              <div className="flex items-center justify-between border-b border-darkBg-border/40 pb-2">
+            <div className="bg-darkBg border border-darkBg-border rounded-2xl p-4 space-y-4">
+              <div className="flex items-center justify-between border-b border-darkBg-border pb-2">
                 <div>
-                  <h4 className="text-xs font-bold text-white flex items-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4 text-brand" />
-                    <span>Quality Specifications Compliance</span>
+                  <h4 className="text-xs font-semibold text-white flex items-center gap-1.5">
+                    <ShieldCheck className="w-4 h-4 text-blue-400" />
+                    <span>Specifications Checklist</span>
                   </h4>
-                  <p className="text-[10px] text-slate-400 mt-0.5">
-                    Verify non-negotiable items and check bonus perks you include.
+                  <p className="text-[10px] text-zinc-400 mt-0.5">
+                    Confirm required specifications and any bonus perks you include.
                   </p>
                 </div>
-                <span className="text-[9px] bg-brand/10 text-brand border border-brand/20 px-2 py-0.5 rounded font-bold uppercase tracking-wider">
-                  Structured Bid
-                </span>
               </div>
 
               {/* Mandatory Checklist */}
               {request.mandatorySpecs && request.mandatorySpecs.length > 0 && (
                 <div className="space-y-2">
                   <div className="flex justify-between items-center">
-                    <label className="text-[11px] font-bold text-rose-400 flex items-center gap-1.5">
+                    <label className="text-[11px] font-semibold text-rose-400 flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
                       <span>Mandatory Requirements (Must Fulfill)</span>
                     </label>
-                    <span className="text-[9px] text-slate-500">Required by buyer</span>
+                    <span className="text-[9px] text-zinc-500">Required by buyer</span>
                   </div>
 
                   <div className="space-y-1.5">
                     {specsCompliance.map((item, idx) => (
                       <label 
                         key={idx} 
-                        className={`flex items-start gap-2.5 p-2 rounded-xl border text-xs cursor-pointer transition-all ${
+                        className={`flex items-start gap-2.5 p-2 rounded-xl border text-xs cursor-pointer transition-colors ${
                           item.satisfied 
                             ? 'bg-rose-500/10 border-rose-500/30 text-rose-200' 
-                            : 'bg-[#080a14] border-darkBg-border/60 text-slate-400 hover:border-slate-600'
+                            : 'bg-darkBg-card border-darkBg-border text-zinc-400 hover:border-zinc-500'
                         }`}
                       >
                         <input
@@ -233,8 +271,8 @@ const PlaceBidModal = ({ isOpen, onClose, request, existingBid = null, onBidPlac
                         />
                         <div className="flex-1 min-w-0">
                           <span className="font-semibold block leading-tight">{item.spec}</span>
-                          <span className="text-[9px] text-slate-500 mt-0.5 block">
-                            {item.satisfied ? '✓ Guaranteed in proposal' : '⚠ Not included (may decrease match score)'}
+                          <span className="text-[10px] text-zinc-500 mt-0.5 block">
+                            {item.satisfied ? 'Guaranteed in proposal' : 'Not included (reduces match score)'}
                           </span>
                         </div>
                       </label>
@@ -245,23 +283,23 @@ const PlaceBidModal = ({ isOpen, onClose, request, existingBid = null, onBidPlac
 
               {/* Preferred Perks Checklist */}
               {request.preferredSpecs && request.preferredSpecs.length > 0 && (
-                <div className="space-y-2 border-t border-darkBg-border/40 pt-2.5">
+                <div className="space-y-2 border-t border-darkBg-border pt-2.5">
                   <div className="flex justify-between items-center">
-                    <label className="text-[11px] font-bold text-emerald-400 flex items-center gap-1.5">
+                    <label className="text-[11px] font-semibold text-emerald-400 flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                      <span>Preferred Value-Adds (Optional Perks)</span>
+                      <span>Preferred Perks (Optional)</span>
                     </label>
-                    <span className="text-[9px] text-slate-500">Boosts your bid rank</span>
+                    <span className="text-[9px] text-zinc-500">Improves ranking</span>
                   </div>
 
                   <div className="space-y-1.5">
                     {preferredOffered.map((item, idx) => (
                       <label 
                         key={idx} 
-                        className={`flex items-start gap-2.5 p-2 rounded-xl border text-xs cursor-pointer transition-all ${
+                        className={`flex items-start gap-2.5 p-2 rounded-xl border text-xs cursor-pointer transition-colors ${
                           item.included 
                             ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200' 
-                            : 'bg-[#080a14] border-darkBg-border/60 text-slate-400 hover:border-slate-600'
+                            : 'bg-darkBg-card border-darkBg-border text-zinc-400 hover:border-zinc-500'
                         }`}
                       >
                         <input
@@ -276,8 +314,8 @@ const PlaceBidModal = ({ isOpen, onClose, request, existingBid = null, onBidPlac
                         />
                         <div className="flex-1 min-w-0">
                           <span className="font-semibold block leading-tight">{item.spec}</span>
-                          <span className="text-[9px] text-slate-500 mt-0.5 block">
-                            {item.included ? '★ Bonus perk included with quote' : 'Not included'}
+                          <span className="text-[10px] text-zinc-500 mt-0.5 block">
+                            {item.included ? 'Included with quote' : 'Not included'}
                           </span>
                         </div>
                       </label>
@@ -290,7 +328,7 @@ const PlaceBidModal = ({ isOpen, onClose, request, existingBid = null, onBidPlac
 
           {/* Proposal Description */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-400 block">Proposal / Message</label>
+            <label className="text-xs font-semibold text-zinc-400 block">Proposal / Message</label>
             <textarea
               required
               rows={4}
@@ -298,7 +336,7 @@ const PlaceBidModal = ({ isOpen, onClose, request, existingBid = null, onBidPlac
               value={proposalMessage}
               onChange={(e) => setProposalMessage(e.target.value)}
               placeholder="Describe your offer. What features can you provide? Mention warranty, quality, configurations, etc."
-              className="w-full px-4 py-3 bg-[#0b0d19] border border-darkBg-border rounded-xl text-sm focus:outline-none focus:border-brand text-white resize-none"
+              className="w-full px-4 py-3 bg-darkBg border border-darkBg-border rounded-xl text-sm focus:outline-none focus:border-brand text-white placeholder-zinc-500 resize-none"
             ></textarea>
             <span className="text-[10px] text-slate-500 block text-right mt-1">
               {proposalMessage.length}/500 characters
